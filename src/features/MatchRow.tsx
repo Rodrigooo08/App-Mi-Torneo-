@@ -1,27 +1,10 @@
 import type { FixtureMatch } from '../core/fixture';
-
-const STATUS_NAMES: Record<string, string> = {
-  scheduled: 'Programado',
-  live: 'En juego',
-  finished: 'Finalizado',
-  walkover: 'No se presentó',
-  postponed: 'Postergado',
-  suspended: 'Suspendido',
-};
-
-const ROUND_NAMES: Record<string, string> = {
-  semifinal: 'Semifinal',
-  final: 'Final',
-  third_place: 'Tercer puesto',
-  seventh_place: 'Séptimo puesto',
-};
-
-const WITH_SCORE = ['finished', 'walkover', 'live'];
+import { hasScore as checkScore, ROUND_NAMES, STATUS_NAMES } from './matchLabels';
 
 type Props = { match: FixtureMatch; home?: string; away?: string; field: string };
 
 export function MatchRow({ match, home = 'A definir', away = 'A definir', field }: Props) {
-  const hasScore = WITH_SCORE.includes(match.status) && match.home_goals !== null && match.away_goals !== null;
+  const hasScore = checkScore(match);
   const hasPenalties = hasScore && match.home_penalties !== null && match.away_penalties !== null;
   const roundName = match.phase === 'league' ? '' : (ROUND_NAMES[match.round] ?? match.round);
   const details = [

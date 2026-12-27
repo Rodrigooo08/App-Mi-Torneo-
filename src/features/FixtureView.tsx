@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { getDates, getPhaseName, getSections, pickDate, type FixtureMatch } from '../core/fixture';
 import type { Team } from '../core/standings';
 import { longDate, toDate } from './formatDate';
+import { formatField } from './matchLabels';
 import { MatchRow } from './MatchRow';
 import { Tab } from './Tab';
 
@@ -9,8 +10,6 @@ const shortDate = (date: string) => {
   const month = toDate(date).toLocaleDateString('es-AR', { month: 'short' }).slice(0, 3);
   return `${toDate(date).getDate()} ${month}`;
 };
-
-const formatField = (field: string) => (/^\d+$/.test(field) ? `Cancha ${field}` : field);
 
 const today = () => {
   const now = new Date();
