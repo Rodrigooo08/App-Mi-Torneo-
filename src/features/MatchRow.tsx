@@ -13,6 +13,7 @@ const ROUND_NAMES: Record<string, string> = {
   semifinal: 'Semifinal',
   final: 'Final',
   third_place: 'Tercer puesto',
+  seventh_place: 'Séptimo puesto',
 };
 
 const WITH_SCORE = ['finished', 'walkover', 'live'];

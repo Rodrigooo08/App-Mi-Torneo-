@@ -71,7 +71,7 @@ describe('getSections', () => {
   it('uses the phase when there are no groups, with Oro before Plata', () => {
     const matches = [match('1', { phase: 'silver' }), match('2', { phase: 'gold' }), match('3')];
     expect(getSections(matches, new Map()).map((section) => section.title)).toEqual([
-      'Primera fase', 'Copa de Oro', 'Copa de Plata',
+      'Fase de grupos', 'Copa de Oro', 'Copa de Plata',
     ]);
   });
 });

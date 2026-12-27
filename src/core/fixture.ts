@@ -12,7 +12,7 @@ export type FixtureMatch = Match & {
 export type FixtureSection = { title: string; matches: FixtureMatch[] };
 
 const PHASE_NAMES: Record<string, string> = {
-  league: 'Primera fase',
+  league: 'Fase de grupos',
   gold: 'Copa de Oro',
   silver: 'Copa de Plata',
 };

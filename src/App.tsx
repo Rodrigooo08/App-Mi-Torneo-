@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import crest from './assets/crest.png';
+import fixtureIcon from './assets/icon-fixture.svg';
+import standingsIcon from './assets/icon-standings.svg';
 import type { FixtureMatch } from './core/fixture';
 import { computeStandings, type Team } from './core/standings';
 import { getCategories, type Category } from './data/getCategories';
@@ -12,8 +14,8 @@ import { Tab } from './features/Tab';
 type Data = { categories: Category[]; teams: Team[]; matches: FixtureMatch[] };
 
 const SCREENS = [
-  { id: 'fixture', name: 'Fixture' },
-  { id: 'standings', name: 'Posiciones' },
+  { id: 'fixture', name: 'Fixture', icon: fixtureIcon },
+  { id: 'standings', name: 'Posiciones', icon: standingsIcon },
 ] as const;
 
 type Screen = (typeof SCREENS)[number]['id'];
@@ -90,6 +92,11 @@ export default function App() {
               item.id === screen ? 'bg-brand font-bold text-white' : 'font-medium text-soft'
             }`}
           >
+            <span
+              aria-hidden="true"
+              className={`size-[18px] ${item.id === screen ? 'bg-accent' : 'bg-soft'}`}
+              style={{ mask: `url("${item.icon}")` }}
+            />
             {item.name}
           </button>
         ))}
