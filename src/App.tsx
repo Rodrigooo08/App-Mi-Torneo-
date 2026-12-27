@@ -1,28 +1,47 @@
 import { useEffect, useState } from 'react';
 import crest from './assets/crest.png';
+import fairPlayIcon from './assets/icon-fair-play-menu.svg';
 import fixtureIcon from './assets/icon-fixture.svg';
 import standingsIcon from './assets/icon-standings.svg';
+import type { Card } from './core/fairPlay';
 import type { FixtureMatch } from './core/fixture';
+import type { Player } from './core/players';
 import { computeGroupStandings, type Team } from './core/standings';
+import { getCards } from './data/getCards';
 import { getCategories, type Category } from './data/getCategories';
 import { getMatches } from './data/getMatches';
+import { getPlayers } from './data/getPlayers';
 import { getTeams } from './data/getTeams';
+import { FairPlayView } from './features/FairPlayView';
 import { FixtureView } from './features/FixtureView';
 import { StandingsView } from './features/StandingsView';
 import { Tab } from './features/Tab';
 
-type Data = { categories: Category[]; teams: Team[]; matches: FixtureMatch[] };
+type Data = {
+  categories: Category[];
+  teams: Team[];
+  matches: FixtureMatch[];
+  players: Player[];
+  cards: Card[] | null;
+};
 
 const SCREENS = [
   { id: 'fixture', name: 'Fixture', icon: fixtureIcon },
   { id: 'standings', name: 'Posiciones', icon: standingsIcon },
+  { id: 'fair-play', name: 'Juego limpio', icon: fairPlayIcon },
 ] as const;
 
 type Screen = (typeof SCREENS)[number]['id'];
 
 async function loadData(): Promise<Data> {
-  const [teams, matches] = await Promise.all([getTeams(), getMatches()]);
-  return { teams, matches, categories: await getCategories(teams) };
+  const [teams, matches, players, cards] = await Promise.all([
+    getTeams(),
+    getMatches(),
+    // If these fail, the fixture and the standings still work.
+    getPlayers().catch(() => []),
+    getCards().catch(() => null),
+  ]);
+  return { teams, matches, players, cards, categories: await getCategories(teams) };
 }
 
 export default function App() {
@@ -47,6 +66,18 @@ export default function App() {
       return <FixtureView matches={matches} teams={new Map(teams.map((team) => [team.id, team]))} />;
     }
     if (teams.length === 0) return <p>Todavía no hay equipos.</p>;
+    if (screen === 'fair-play') {
+      const categoryName = data.categories.find((category) => category.id === categoryId)?.name ?? '';
+      return (
+        <FairPlayView
+          categoryName={categoryName}
+          teams={teams}
+          matches={matches}
+          players={data.players}
+          cards={data.cards}
+        />
+      );
+    }
     const league = matches.filter((match) => match.phase === 'league');
     return <StandingsView groups={computeGroupStandings(teams, league)} />;
   };

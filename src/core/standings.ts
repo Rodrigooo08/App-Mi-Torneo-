@@ -32,7 +32,7 @@ export type Standing = {
 
 type PlayedMatch = Match & { home_goals: number; away_goals: number };
 
-function isPlayed(match: Match): match is PlayedMatch {
+export function isPlayed(match: Match): match is PlayedMatch {
   const closed = match.status === 'finished' || match.status === 'walkover';
   return closed && match.home_goals !== null && match.away_goals !== null;
 }
