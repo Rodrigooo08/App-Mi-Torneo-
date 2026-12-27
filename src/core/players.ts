@@ -1,1 +1,5 @@
-export type Player = { id: string; team_id: string; display_name: string };
+export type Player = {
+  id: string;
+  team_id: string;
+  display_name: string;
+};
