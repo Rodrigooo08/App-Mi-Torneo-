@@ -1,1 +1,21 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-page: #0a1714;
+  --color-card: #132621;
+  --color-chip: #182f28;
+  --color-bar: #10271f;
+  --color-line: #29483c;
+  --color-brand: #0b543c;
+  --color-accent: #82e8a2;
+  --color-on-accent: #08271b;
+  --color-soft: #b6cfc3;
+  --color-muted: #91b6a5;
+}
+
+body {
+  background: var(--color-page);
+  color: white;
+}

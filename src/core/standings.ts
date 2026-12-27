@@ -4,6 +4,7 @@ export type Team = {
   name: string;
   color: string;
   draw_order?: number;
+  group?: string;
 };
 
 export type Match = {
