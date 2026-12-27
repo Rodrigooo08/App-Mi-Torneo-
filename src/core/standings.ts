@@ -4,7 +4,7 @@ export type Team = {
   name: string;
   color: string;
   draw_order?: number;
-  group?: string;
+  group?: string; // A or B, empty until the draw
 };
 
 export type Match = {
@@ -108,4 +108,24 @@ export function computeStandings(teams: Team[], matches: Match[]): Standing[] {
       return second.points - first.points || byDifferenceAndGoals(first, second) || byDraw(a, b);
     });
   });
+}
+
+export type GroupStandings = { group: string | null; standings: Standing[] };
+
+export type Cup = 'gold' | 'silver';
+
+// First and second of each group play the gold cup, the rest play the silver cup.
+export const getCup = (position: number): Cup => (position <= 2 ? 'gold' : 'silver');
+
+// One table per group, in order. A null group at the end holds the teams without a group.
+// Only matches between teams of the same group count.
+export function computeGroupStandings(teams: Team[], matches: Match[]): GroupStandings[] {
+  const names = [...new Set(teams.map((team) => team.group ?? null))];
+  const known = names.filter((name) => name !== null).sort();
+  const groups = names.includes(null) ? [...known, null] : known;
+
+  return groups.map((group) => ({
+    group,
+    standings: computeStandings(teams.filter((team) => (team.group ?? null) === group), matches),
+  }));
 }

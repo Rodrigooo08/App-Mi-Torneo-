@@ -3,12 +3,12 @@ import crest from './assets/crest.png';
 import fixtureIcon from './assets/icon-fixture.svg';
 import standingsIcon from './assets/icon-standings.svg';
 import type { FixtureMatch } from './core/fixture';
-import { computeStandings, type Team } from './core/standings';
+import { computeGroupStandings, type Team } from './core/standings';
 import { getCategories, type Category } from './data/getCategories';
 import { getMatches } from './data/getMatches';
 import { getTeams } from './data/getTeams';
 import { FixtureView } from './features/FixtureView';
-import { StandingsTable } from './features/StandingsTable';
+import { StandingsView } from './features/StandingsView';
 import { Tab } from './features/Tab';
 
 type Data = { categories: Category[]; teams: Team[]; matches: FixtureMatch[] };
@@ -48,7 +48,7 @@ export default function App() {
     }
     if (teams.length === 0) return <p>Todavía no hay equipos.</p>;
     const league = matches.filter((match) => match.phase === 'league');
-    return <StandingsTable standings={computeStandings(teams, league)} />;
+    return <StandingsView groups={computeGroupStandings(teams, league)} />;
   };
 
   return (
