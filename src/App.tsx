@@ -1,28 +1,47 @@
 import { useEffect, useState } from 'react';
 import crest from './assets/crest.png';
 import fixtureIcon from './assets/icon-fixture.svg';
+import scorersIcon from './assets/icon-scorers.svg';
 import standingsIcon from './assets/icon-standings.svg';
-import type { FixtureMatch } from './core/fixture';
+import { getDates, type FixtureMatch } from './core/fixture';
+import type { Player } from './core/players';
+import { computeScorers, type Goal } from './core/scorers';
 import { computeGroupStandings, type Team } from './core/standings';
 import { getCategories, type Category } from './data/getCategories';
+import { getGoals } from './data/getGoals';
 import { getMatches } from './data/getMatches';
+import { getPlayers } from './data/getPlayers';
 import { getTeams } from './data/getTeams';
 import { FixtureView } from './features/FixtureView';
+import { ScorersView } from './features/ScorersView';
 import { StandingsView } from './features/StandingsView';
 import { Tab } from './features/Tab';
 
-type Data = { categories: Category[]; teams: Team[]; matches: FixtureMatch[] };
+type Data = {
+  categories: Category[];
+  teams: Team[];
+  matches: FixtureMatch[];
+  players: Player[] | null; // null when the sheet could not be read
+  goals: Goal[] | null;
+};
 
 const SCREENS = [
   { id: 'fixture', name: 'Fixture', icon: fixtureIcon },
   { id: 'standings', name: 'Posiciones', icon: standingsIcon },
+  { id: 'scorers', name: 'Goleadores', icon: scorersIcon },
 ] as const;
 
 type Screen = (typeof SCREENS)[number]['id'];
 
 async function loadData(): Promise<Data> {
-  const [teams, matches] = await Promise.all([getTeams(), getMatches()]);
-  return { teams, matches, categories: await getCategories(teams) };
+  // Without players or goals the fixture and the standings still work.
+  const [teams, matches, players, goals] = await Promise.all([
+    getTeams(),
+    getMatches(),
+    getPlayers().catch(() => null),
+    getGoals().catch(() => null),
+  ]);
+  return { teams, matches, players, goals, categories: await getCategories(teams) };
 }
 
 export default function App() {
@@ -45,6 +64,18 @@ export default function App() {
     if (!data) return <p role="status">Cargando…</p>;
     if (screen === 'fixture') {
       return <FixtureView matches={matches} teams={new Map(teams.map((team) => [team.id, team]))} />;
+    }
+    if (screen === 'scorers') {
+      if (!data.players || !data.goals) {
+        return <p role="alert">No se pudieron cargar los goleadores. Probá de nuevo en unos minutos.</p>;
+      }
+      return (
+        <ScorersView
+          categoryName={data.categories.find((category) => category.id === categoryId)?.name ?? ''}
+          scorers={computeScorers(teams, data.players, data.goals)}
+          firstDate={getDates(matches)[0] ?? null}
+        />
+      );
     }
     if (teams.length === 0) return <p>Todavía no hay equipos.</p>;
     const league = matches.filter((match) => match.phase === 'league');

@@ -1,21 +1,13 @@
 import { useState } from 'react';
 import { getDates, getPhaseName, getSections, pickDate, type FixtureMatch } from '../core/fixture';
 import type { Team } from '../core/standings';
+import { longDate, toDate } from './formatDate';
 import { MatchRow } from './MatchRow';
 import { Tab } from './Tab';
-
-const toDate = (date: string) => new Date(`${date}T00:00:00`);
 
 const shortDate = (date: string) => {
   const month = toDate(date).toLocaleDateString('es-AR', { month: 'short' }).slice(0, 3);
   return `${toDate(date).getDate()} ${month}`;
-};
-
-const longDate = (date: string) => {
-  const text = toDate(date)
-    .toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })
-    .replace(',', '');
-  return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
 const formatField = (field: string) => (/^\d+$/.test(field) ? `Cancha ${field}` : field);
@@ -60,7 +52,7 @@ export function FixtureView({ matches, teams }: Props) {
       </div>
 
       <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-[19px] leading-[25px] font-bold">
+        <h2 className="flex-1 text-[19px] leading-[25px] font-bold first-letter:uppercase">
           {selected ? longDate(selected) : 'Día a confirmar'}
         </h2>
         {selected && (
