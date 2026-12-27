@@ -9,7 +9,7 @@ export async function getMatches(): Promise<FixtureMatch[]> {
     id: row.id,
     category_id: row.category_id,
     phase: row.phase,
-    round: row.round ?? '',
+    round: row.round?.trim().toLowerCase() ?? '',
     date: parseDate(row.date),
     time: parseTime(row.time),
     field: row.field ?? '',

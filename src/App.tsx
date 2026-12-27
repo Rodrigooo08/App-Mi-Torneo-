@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import crest from './assets/crest.png';
+import cupsIcon from './assets/icon-cups.svg';
 import fairPlayIcon from './assets/icon-fair-play-menu.svg';
 import fixtureIcon from './assets/icon-fixture.svg';
 import scorersIcon from './assets/icon-scorers.svg';
@@ -15,6 +16,7 @@ import { getGoals } from './data/getGoals';
 import { getMatches } from './data/getMatches';
 import { getPlayers } from './data/getPlayers';
 import { getTeams } from './data/getTeams';
+import { CupsView } from './features/CupsView';
 import { FairPlayView } from './features/FairPlayView';
 import { FixtureView } from './features/FixtureView';
 import { ScorersView } from './features/ScorersView';
@@ -33,6 +35,7 @@ type Data = {
 const SCREENS = [
   { id: 'fixture', name: 'Fixture', icon: fixtureIcon },
   { id: 'standings', name: 'Posiciones', icon: standingsIcon },
+  { id: 'cups', name: 'Copas', icon: cupsIcon },
   { id: 'scorers', name: 'Goleadores', icon: scorersIcon },
   { id: 'fair-play', name: 'Juego limpio', icon: fairPlayIcon },
 ] as const;
@@ -67,11 +70,13 @@ export default function App() {
   const categoryName = data?.categories.find((category) => category.id === categoryId)?.name ?? '';
   const screenName = SCREENS.find((item) => item.id === screen)!.name;
 
+  const teamsById = new Map(teams.map((team) => [team.id, team]));
+
   const renderContent = () => {
     if (failed) return <p role="alert">No se pudieron cargar los datos. Revisá tu conexión y volvé a abrir la página.</p>;
     if (!data) return <p role="status">Cargando…</p>;
     if (screen === 'fixture') {
-      return <FixtureView matches={matches} teams={new Map(teams.map((team) => [team.id, team]))} />;
+      return <FixtureView matches={matches} teams={teamsById} />;
     }
     if (screen === 'scorers') {
       if (!data.players || !data.goals) {
@@ -86,6 +91,7 @@ export default function App() {
       );
     }
     if (teams.length === 0) return <p>Todavía no hay equipos.</p>;
+    if (screen === 'cups') return <CupsView categoryName={categoryName} matches={matches} teams={teamsById} />;
     if (screen === 'fair-play') {
       return (
         <FairPlayView
