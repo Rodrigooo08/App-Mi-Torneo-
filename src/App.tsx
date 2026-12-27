@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import crest from './assets/crest.png';
+import fairPlayIcon from './assets/icon-fair-play-menu.svg';
 import fixtureIcon from './assets/icon-fixture.svg';
 import scorersIcon from './assets/icon-scorers.svg';
 import standingsIcon from './assets/icon-standings.svg';
+import type { Card } from './core/fairPlay';
 import { getDates, type FixtureMatch } from './core/fixture';
 import type { Player } from './core/players';
 import { computeScorers, type Goal } from './core/scorers';
 import { computeGroupStandings, type Team } from './core/standings';
+import { getCards } from './data/getCards';
 import { getCategories, type Category } from './data/getCategories';
 import { getGoals } from './data/getGoals';
 import { getMatches } from './data/getMatches';
 import { getPlayers } from './data/getPlayers';
 import { getTeams } from './data/getTeams';
+import { FairPlayView } from './features/FairPlayView';
 import { FixtureView } from './features/FixtureView';
 import { ScorersView } from './features/ScorersView';
 import { StandingsView } from './features/StandingsView';
@@ -23,25 +27,28 @@ type Data = {
   matches: FixtureMatch[];
   players: Player[] | null; // null when the sheet could not be read
   goals: Goal[] | null;
+  cards: Card[] | null;
 };
 
 const SCREENS = [
   { id: 'fixture', name: 'Fixture', icon: fixtureIcon },
   { id: 'standings', name: 'Posiciones', icon: standingsIcon },
   { id: 'scorers', name: 'Goleadores', icon: scorersIcon },
+  { id: 'fair-play', name: 'Juego limpio', icon: fairPlayIcon },
 ] as const;
 
 type Screen = (typeof SCREENS)[number]['id'];
 
 async function loadData(): Promise<Data> {
-  // Without players or goals the fixture and the standings still work.
-  const [teams, matches, players, goals] = await Promise.all([
+  // Without players, goals or cards the fixture and the standings still work.
+  const [teams, matches, players, goals, cards] = await Promise.all([
     getTeams(),
     getMatches(),
     getPlayers().catch(() => null),
     getGoals().catch(() => null),
+    getCards().catch(() => null),
   ]);
-  return { teams, matches, players, goals, categories: await getCategories(teams) };
+  return { teams, matches, players, goals, cards, categories: await getCategories(teams) };
 }
 
 export default function App() {
@@ -57,6 +64,7 @@ export default function App() {
   const categoryId = chosenCategory ?? data?.categories[0]?.id;
   const teams = data?.teams.filter((team) => team.category_id === categoryId) ?? [];
   const matches = data?.matches.filter((match) => match.category_id === categoryId) ?? [];
+  const categoryName = data?.categories.find((category) => category.id === categoryId)?.name ?? '';
   const screenName = SCREENS.find((item) => item.id === screen)!.name;
 
   const renderContent = () => {
@@ -71,13 +79,24 @@ export default function App() {
       }
       return (
         <ScorersView
-          categoryName={data.categories.find((category) => category.id === categoryId)?.name ?? ''}
+          categoryName={categoryName}
           scorers={computeScorers(teams, data.players, data.goals)}
           firstDate={getDates(matches)[0] ?? null}
         />
       );
     }
     if (teams.length === 0) return <p>Todavía no hay equipos.</p>;
+    if (screen === 'fair-play') {
+      return (
+        <FairPlayView
+          categoryName={categoryName}
+          teams={teams}
+          matches={matches}
+          players={data.players ?? []}
+          cards={data.cards}
+        />
+      );
+    }
     const league = matches.filter((match) => match.phase === 'league');
     return <StandingsView groups={computeGroupStandings(teams, league)} />;
   };

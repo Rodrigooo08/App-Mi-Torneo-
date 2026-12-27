@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { GroupStandings } from '../core/standings';
+import { Segments } from './Segments';
 import { StandingsTable } from './StandingsTable';
 
 const groupName = (group: string | null) => (group ? `Grupo ${group}` : 'Sin grupo');
@@ -12,21 +13,12 @@ export function StandingsView({ groups }: { groups: GroupStandings[] }) {
   return (
     <div className="flex flex-col gap-3">
       {groups.length > 1 && (
-        <div role="group" aria-label="Grupo" className="flex gap-0.5 rounded-[10px] bg-card p-[3px]">
-          {groups.map(({ group }) => (
-            <button
-              key={group ?? 'none'}
-              type="button"
-              aria-pressed={group === selected.group}
-              onClick={() => setChosen(group)}
-              className={`min-h-11 flex-1 rounded-[7px] text-[13px] ${
-                group === selected.group ? 'bg-brand font-bold text-white' : 'font-medium text-soft'
-              }`}
-            >
-              {groupName(group)}
-            </button>
-          ))}
-        </div>
+        <Segments
+          label="Grupo"
+          options={groups.map(({ group }) => ({ id: group ?? '', name: groupName(group) }))}
+          selected={selected.group ?? ''}
+          onSelect={(id) => setChosen(id || null)}
+        />
       )}
 
       <div className="flex items-center gap-2">
