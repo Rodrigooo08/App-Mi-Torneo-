@@ -1,75 +1,106 @@
 import { useEffect, useState } from 'react';
-import { computeStandings, type Standing } from './core/standings';
+import crest from './assets/crest.png';
+import fixtureIcon from './assets/icon-fixture.svg';
+import standingsIcon from './assets/icon-standings.svg';
+import type { FixtureMatch } from './core/fixture';
+import { computeStandings, type Team } from './core/standings';
+import { getCategories, type Category } from './data/getCategories';
 import { getMatches } from './data/getMatches';
 import { getTeams } from './data/getTeams';
+import { FixtureView } from './features/FixtureView';
 import { StandingsTable } from './features/StandingsTable';
+import { Tab } from './features/Tab';
 
-const CATEGORY_ID = 'm1';
+type Data = { categories: Category[]; teams: Team[]; matches: FixtureMatch[] };
 
-export default function App() {
-  const [standings, setStandings] = useState<Standing[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+const SCREENS = [
+  { id: 'fixture', name: 'Fixture', icon: fixtureIcon },
+  { id: 'standings', name: 'Posiciones', icon: standingsIcon },
+] as const;
 
-  useEffect(() => {
-    Promise.all([getTeams(), getMatches()])
-      .then(([teams, matches]) => {
-        setStandings(
-          computeStandings(
-            teams.filter((team) => team.category_id === CATEGORY_ID),
-            matches.filter((match) => match.category_id === CATEGORY_ID && match.phase === 'league'),
-          ),
-        );
-        setStatus('ready');
-      })
-      .catch(() => setStatus('error'));
-  }, []);
+type Screen = (typeof SCREENS)[number]['id'];
 
-  if (status === 'loading') return <p className="p-4">Cargando…</p>;
-  if (status === 'error') return <p className="p-4">No se pudo cargar la tabla.</p>;
-  if (standings.length === 0) return <p className="p-4">Todavía no hay equipos.</p>;
-
-  return (
-    <main className="p-3">
-      <h1 className="mb-3 text-2xl font-bold">Masculino A</h1>
-      <StandingsTable standings={standings} />
-    </main>
-  );
+async function loadData(): Promise<Data> {
+  const [teams, matches] = await Promise.all([getTeams(), getMatches()]);
+  return { teams, matches, categories: await getCategories(teams) };
 }
 
-// import { useEffect, useState } from 'react';
-// import { getTeams, type Team } from './data/getTeams';
+export default function App() {
+  const [data, setData] = useState<Data | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [screen, setScreen] = useState<Screen>('fixture');
+  const [chosenCategory, setChosenCategory] = useState<string | null>(null);
 
-// export default function App() {
-//   const [teams, setTeams] = useState<Team[]>([]);
-//   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  useEffect(() => {
+    loadData().then(setData).catch(() => setFailed(true));
+  }, []);
 
-//   useEffect(() => {
-//     getTeams()
-//       .then((data) => {
-//         setTeams(data);
-//         setStatus('ready');
-//       })
-//       .catch(() => setStatus('error'));
-//   }, []);
+  const categoryId = chosenCategory ?? data?.categories[0]?.id;
+  const teams = data?.teams.filter((team) => team.category_id === categoryId) ?? [];
+  const matches = data?.matches.filter((match) => match.category_id === categoryId) ?? [];
+  const screenName = SCREENS.find((item) => item.id === screen)!.name;
 
-//   if (status === 'loading') return <p className="p-4">Cargando…</p>;
-//   if (status === 'error') return <p className="p-4">No se pudieron cargar los equipos.</p>;
-//   if (teams.length === 0) return <p className="p-4">Todavía no hay equipos.</p>;
+  const renderContent = () => {
+    if (failed) return <p role="alert">No se pudieron cargar los datos. Revisá tu conexión y volvé a abrir la página.</p>;
+    if (!data) return <p role="status">Cargando…</p>;
+    if (screen === 'fixture') {
+      return <FixtureView matches={matches} teams={new Map(teams.map((team) => [team.id, team]))} />;
+    }
+    if (teams.length === 0) return <p>Todavía no hay equipos.</p>;
+    const league = matches.filter((match) => match.phase === 'league');
+    return <StandingsTable standings={computeStandings(teams, league)} />;
+  };
 
-//   return (
-//     <main className="p-4">
-//       <h1 className="mb-4 text-2xl font-bold">Equipos</h1>
-//       <ul className="space-y-2">
-//         {teams.map((team) => (
-//           <li
-//             key={team.id}
-//             className="rounded-lg border border-l-8 p-3"
-//             style={{ borderLeftColor: team.color }}
-//           >
-//             {team.name}
-//           </li>
-//         ))}
-//       </ul>
-//     </main>
-//   );
-// }
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
+      <header className="flex items-center gap-[9px] border-b border-line px-[18px] py-2">
+        <img src={crest} alt="Escudo del Club Atlético Villa Jardín de Reyes" className="size-[33px]" />
+        <div>
+          <p className="text-xs leading-4 font-bold tracking-wider text-accent">COPA DE VERANO 2027</p>
+          <h1 className="text-[21px] leading-7 font-bold">{screenName}</h1>
+        </div>
+      </header>
+
+      <main className="flex flex-1 flex-col gap-3 px-4 py-3.5">
+        {data && data.categories.length > 0 && (
+          <div role="group" aria-label="Categoría" className="flex shrink-0 gap-1.5 overflow-x-auto">
+            {data.categories.map((category) => (
+              <Tab
+                key={category.id}
+                selected={category.id === categoryId}
+                onClick={() => setChosenCategory(category.id)}
+              >
+                {category.name}
+              </Tab>
+            ))}
+          </div>
+        )}
+        {renderContent()}
+      </main>
+
+      <nav
+        aria-label="Pantallas"
+        className="sticky bottom-0 flex bg-bar p-[5px] pb-[max(5px,env(safe-area-inset-bottom))]"
+      >
+        {SCREENS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-current={item.id === screen ? 'page' : undefined}
+            onClick={() => setScreen(item.id)}
+            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-[3px] rounded-[9px] text-xs ${
+              item.id === screen ? 'bg-brand font-bold text-white' : 'font-medium text-soft'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`size-[18px] ${item.id === screen ? 'bg-accent' : 'bg-soft'}`}
+              style={{ mask: `url("${item.icon}")` }}
+            />
+            {item.name}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}

@@ -9,6 +9,7 @@ export async function getTeams(): Promise<Team[]> {
     name: row.name,
     color: row.color,
     draw_order: Number(row.draw_order) || undefined,
+    group: row.group?.trim() || undefined,
   }));
 }
 
