@@ -7,15 +7,15 @@ type Props<Id extends string> = {
 
 export function Segments<Id extends string>({ label, options, selected, onSelect }: Props<Id>) {
   return (
-    <div role="group" aria-label={label} className="flex gap-0.5 rounded-[10px] bg-card p-[3px]">
+    <div role="group" aria-label={label} className="flex gap-1 rounded-full border border-line bg-card p-1 shadow-card">
       {options.map(({ id, name }) => (
         <button
           key={id}
           type="button"
           aria-pressed={id === selected}
           onClick={() => onSelect(id)}
-          className={`min-h-11 flex-1 rounded-[7px] text-[13px] ${
-            id === selected ? 'bg-brand font-bold text-white' : 'font-medium text-soft'
+          className={`min-h-11 flex-1 rounded-full px-2 text-sm ${
+            id === selected ? 'bg-brand font-semibold text-white' : 'font-medium text-soft'
           }`}
         >
           {name}

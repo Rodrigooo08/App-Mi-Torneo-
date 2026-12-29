@@ -9,40 +9,50 @@ export function MatchRow({ match, home = 'A definir', away = 'A definir', field 
   const hasPenalties = hasScore && match.home_penalties !== null && match.away_penalties !== null;
   const isLive = match.status === 'live';
   const roundName = match.phase === 'league' ? '' : (ROUND_NAMES[match.round] ?? match.round);
-  const details = [
-    roundName,
-    !isLive && STATUS_NAMES[match.status],
-    hasScore && match.time,
-    field,
-  ].filter(Boolean);
+  const badges = [roundName, !isLive && STATUS_NAMES[match.status], field].filter(Boolean);
 
   return (
-    <li className="flex items-center gap-2 px-3 py-[9px]">
+    <li
+      className={`flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-card ${
+        isLive ? 'border-brand' : 'border-line'
+      }`}
+    >
+      <p
+        className={`flex min-h-12 w-[62px] shrink-0 items-center justify-center rounded-xl bg-tint px-1 text-center font-display font-bold text-accent ${
+          match.time ? 'text-2xl' : 'text-sm leading-4'
+        }`}
+      >
+        {match.time ?? 'A confirmar'}
+      </p>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold break-words">
+        <p className="leading-5 font-semibold break-words">
           {home} <span className="font-normal text-soft">vs</span> {away}
         </p>
-        <p className="mt-0.5 text-xs font-medium text-muted">{details.join(' · ')}</p>
-        {isLive && (
-          <p className="mt-1.5">
-            <LiveClock startedAt={match.started_at} />
-          </p>
-        )}
+        <ul className="mt-1.5 flex flex-wrap gap-1.5">
+          {isLive && (
+            <li>
+              <LiveClock startedAt={match.started_at} />
+            </li>
+          )}
+          {badges.map((badge) => (
+            <li key={String(badge)} className="rounded-full bg-chip px-2 py-0.5 text-xs font-medium text-soft">
+              {badge}
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="shrink-0 text-right font-bold text-accent">
-        {hasScore ? (
-          <p className="text-lg whitespace-nowrap">
+      {hasScore && (
+        <div className="shrink-0 text-center font-display font-bold">
+          <p className="text-[28px] leading-8 font-extrabold whitespace-nowrap">
             {match.home_goals} - {match.away_goals}
           </p>
-        ) : (
-          <p>{match.time ?? 'A confirmar'}</p>
-        )}
-        {hasPenalties && (
-          <p className="text-xs whitespace-nowrap">
-            Penales {match.home_penalties} - {match.away_penalties}
-          </p>
-        )}
-      </div>
+          {hasPenalties && (
+            <p className="text-sm whitespace-nowrap text-soft">
+              Penales {match.home_penalties} - {match.away_penalties}
+            </p>
+          )}
+        </div>
+      )}
     </li>
   );
 }

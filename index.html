@@ -4,11 +4,25 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a1714" />
+    <meta name="theme-color" content="#0b543c" />
     <meta name="apple-mobile-web-app-title" content="Copa Verano" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Copa de Verano 2027</title>
+    <script>
+      // Runs before the first paint, so the page never flashes in the wrong theme.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#093d2c' : '#0b543c';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

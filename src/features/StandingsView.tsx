@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { GroupStandings } from '../core/standings';
 import { Segments } from './Segments';
 import { StandingsTable } from './StandingsTable';
+import { ViewTitle } from './ViewTitle';
 
 const groupName = (group: string | null) => (group ? `Grupo ${group}` : 'Sin grupo');
 
@@ -21,10 +22,7 @@ export function StandingsView({ groups }: { groups: GroupStandings[] }) {
         />
       )}
 
-      <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-[19px] leading-[25px] font-bold">Tabla de posiciones</h2>
-        <span className="text-xs font-bold tracking-wider text-muted">FASE DE GRUPOS</span>
-      </div>
+      <ViewTitle title="Tabla de posiciones" detail="FASE DE GRUPOS" />
 
       <StandingsTable
         caption={`Posiciones, ${groupName(selected.group)}`}
@@ -33,12 +31,12 @@ export function StandingsView({ groups }: { groups: GroupStandings[] }) {
       />
 
       {hasGroup ? (
-        <ul className="flex flex-wrap gap-2.5 text-[13px] font-medium text-soft">
-          <li className="rounded-lg bg-chip px-[9px] py-[7px]">1°–2° · Copa de Oro</li>
-          <li className="rounded-lg bg-chip px-[9px] py-[7px]">3°–4° · Copa de Plata</li>
+        <ul className="flex flex-wrap gap-2 text-sm font-semibold">
+          <li className="rounded-lg border-l-[5px] border-gold bg-gold-tint px-2.5 py-1.5 text-gold-ink">1°–2° · Copa de Oro</li>
+          <li className="rounded-lg border-l-[5px] border-silver bg-silver-tint px-2.5 py-1.5 text-silver-ink">3°–4° · Copa de Plata</li>
         </ul>
       ) : (
-        <p className="text-[13px] font-medium text-muted">Los grupos se definen en el sorteo.</p>
+        <p className="text-sm text-soft">Los grupos se definen en el sorteo.</p>
       )}
     </div>
   );
