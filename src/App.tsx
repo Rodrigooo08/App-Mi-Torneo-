@@ -20,6 +20,7 @@ import { getTeams } from './data/getTeams';
 import { CupsView } from './features/CupsView';
 import { FairPlayView } from './features/FairPlayView';
 import { FixtureView } from './features/FixtureView';
+import { InstallCard } from './features/InstallCard';
 import { NewsView } from './features/NewsView';
 import { ScorersView } from './features/ScorersView';
 import { StandingsView } from './features/StandingsView';
@@ -64,7 +65,25 @@ export default function App() {
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
 
   useEffect(() => {
-    loadData().then(setData).catch(() => setFailed(true));
+    const refresh = () => {
+      if (document.hidden) return;
+      loadData()
+        .then((loaded) => {
+          // A tab that failed this time keeps what is already on screen.
+          setData((shown) => ({
+            ...loaded,
+            players: loaded.players ?? shown?.players ?? null,
+            goals: loaded.goals ?? shown?.goals ?? null,
+            cards: loaded.cards ?? shown?.cards ?? null,
+          }));
+          setFailed(false);
+        })
+        .catch(() => setFailed(true));
+    };
+    refresh();
+    // The installed app has no reload button, so it refreshes when reopened.
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
   }, []);
 
   const categoryId = chosenCategory ?? data?.categories[0]?.id;
@@ -78,7 +97,7 @@ export default function App() {
   const renderContent = () => {
     // The news come from the club's site, so they do not depend on the sheet.
     if (screen === 'news') return <NewsView />;
-    if (failed) return <p role="alert">No se pudieron cargar los datos. Revisá tu conexión y volvé a abrir la página.</p>;
+    if (failed && !data) return <p role="alert">No se pudieron cargar los datos. Revisá tu conexión y volvé a abrir la página.</p>;
     if (!data) return <p role="status">Cargando…</p>;
     if (screen === 'fixture') {
       return <FixtureView matches={matches} teams={teamsById} />;
@@ -162,6 +181,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      <InstallCard />
     </div>
   );
 }
