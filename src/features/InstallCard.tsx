@@ -5,6 +5,13 @@ import { clearInstallEvent, getInstallEvent, subscribeInstallEvent } from '../da
 const DISMISSED_KEY = 'install-dismissed';
 
 const device = getDevice(navigator.userAgent, navigator.maxTouchPoints);
+// Browsers without this event, such as Firefox, only allow installing by hand.
+const canPrompt = 'onbeforeinstallprompt' in window;
+// Chrome allows installing after one tap and about 30 seconds on the page.
+const MAX_WAIT_MS = 45_000;
+
+type Step = 'start' | 'waiting' | 'installing' | 'installed' | 'manual';
+
 const cameFromQr = new URLSearchParams(window.location.search).has('instalar');
 
 function isInstalledApp() {
@@ -35,7 +42,8 @@ export function InstallCard() {
   const dialog = useRef<HTMLDialogElement>(null);
   const installEvent = useSyncExternalStore(subscribeInstallEvent, getInstallEvent);
   const [open, setOpen] = useState(() => !isInstalledApp() && (cameFromQr || !wasDismissed()));
-  const [installed, setInstalled] = useState(false);
+  const [step, setStep] = useState<Step>(device === 'android' && canPrompt ? 'start' : 'manual');
+  const installed = step === 'installed';
 
   // A computer only gets the card when its browser can really install the app.
   const visible = open && (device !== 'other' || installEvent !== null || installed);
@@ -49,11 +57,19 @@ export function InstallCard() {
   useEffect(() => {
     const onInstalled = () => {
       rememberDismissed();
-      setInstalled(true);
+      setStep('installed');
     };
     window.addEventListener('appinstalled', onInstalled);
     return () => window.removeEventListener('appinstalled', onInstalled);
   }, []);
+
+  // The event may never come, for example when the app is already installed.
+  const preparing = step === 'waiting' && installEvent === null;
+  useEffect(() => {
+    if (!preparing) return;
+    const timer = setTimeout(() => setStep('manual'), MAX_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [preparing]);
 
   if (!visible) return null;
 
@@ -63,40 +79,71 @@ export function InstallCard() {
   };
 
   const install = async () => {
-    if (!installEvent) return;
-    await installEvent.prompt();
-    const { outcome } = await installEvent.userChoice;
+    if (!installEvent) {
+      setStep('waiting');
+      return;
+    }
+    try {
+      await installEvent.prompt();
+      const { outcome } = await installEvent.userChoice;
+      if (outcome === 'dismissed') close();
+      // "appinstalled" can arrive before the answer does.
+      else setStep((current) => (current === 'installed' ? current : 'installing'));
+    } catch {
+      setStep('manual');
+    }
     clearInstallEvent();
-    if (outcome === 'dismissed') close();
   };
 
   const renderBody = () => {
-    if (installed) {
-      return <p className="text-sm text-soft">¡Listo! Buscá el escudo del club entre las aplicaciones de tu celular.</p>;
-    }
-    if (installEvent) {
+    if (step === 'installed') {
       return (
-        <button
-          type="button"
-          onClick={install}
-          className="min-h-12 rounded-lg bg-accent px-4 text-base font-bold text-on-accent"
-        >
-          Instalar
-        </button>
+        <p role="status" className="text-sm text-soft">
+          ¡Listo! Buscá el escudo del club entre las aplicaciones de tu celular.
+        </p>
+      );
+    }
+    if (step === 'installing') {
+      return (
+        <p role="status" className="text-sm text-soft">
+          Instalando… En unos segundos vas a ver el escudo del club entre tus aplicaciones.
+        </p>
+      );
+    }
+    if (installEvent || step !== 'manual') {
+      return (
+        <>
+          {step === 'waiting' && (
+            <p role="status" className="text-sm text-soft">
+              {preparing
+                ? 'Tu navegador está habilitando la instalación. Tarda unos 30 segundos: no cierres este cartel.'
+                : '¡Ya está! Tocá el botón para instalar.'}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={install}
+            disabled={preparing}
+            className="min-h-12 rounded-lg bg-accent px-4 text-base font-bold text-on-accent disabled:bg-chip disabled:text-soft"
+          >
+            {preparing ? 'Preparando…' : step === 'waiting' ? 'Instalar ahora' : 'Instalar'}
+          </button>
+        </>
       );
     }
     if (device === 'ios') {
       return (
         <Steps>
           <li>Tocá <ShareIcon /> <b>Compartir</b>. Si no lo ves, está dentro del botón <b>⋯</b></li>
-          <li>Elegí <b>Agregar a inicio</b></li>
+          <li>Elegí <b>Agregar a inicio</b>. Si no aparece, tocá <b>Ver más</b></li>
           <li>Tocá <b>Agregar</b></li>
         </Steps>
       );
     }
     return (
       <Steps>
-        <li>Tocá el menú <b>⋮</b> del navegador</li>
+        <li>Si ya la instalaste, buscá el escudo del club entre tus aplicaciones</li>
+        <li>Si no, tocá el menú <b>⋮</b> del navegador</li>
         <li>Elegí <b>Agregar a la pantalla principal</b> o <b>Instalar app</b></li>
         <li>Confirmá con <b>Instalar</b></li>
       </Steps>
@@ -125,7 +172,7 @@ export function InstallCard() {
           onClick={() => dialog.current?.close()}
           className="min-h-11 rounded-lg bg-chip px-4 text-sm font-medium text-soft"
         >
-          {installed ? 'Cerrar' : 'Ahora no, ver la web'}
+          {installed || step === 'installing' ? 'Cerrar' : 'Ahora no, ver la web'}
         </button>
       </div>
     </dialog>
