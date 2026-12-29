@@ -158,7 +158,7 @@ export default function App() {
       );
     }
     const league = matches.filter((match) => match.phase === 'league');
-    return <StandingsView groups={computeGroupStandings(teams, league)} />;
+    return <StandingsView categoryName={categoryName} groups={computeGroupStandings(teams, league)} />;
   };
 
   return (

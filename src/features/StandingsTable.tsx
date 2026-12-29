@@ -10,22 +10,33 @@ const COLUMNS = [
   { label: 'Pts', name: 'Puntos', width: 'w-[46px] pr-3' },
 ];
 
-const CUP_STYLES: Record<Cup, string> = {
-  gold: 'shadow-[inset_5px_0_0_var(--color-gold)] bg-gold-tint text-gold-ink',
-  silver: 'shadow-[inset_5px_0_0_var(--color-silver)] bg-silver-tint text-silver-ink',
+const ROW_STYLES: Record<Cup, string> = { gold: 'bg-gold-tint', silver: 'bg-silver-tint' };
+
+const POSITION_STYLES: Record<Cup, string> = {
+  gold: 'shadow-[inset_5px_0_0_var(--color-gold)] text-gold-ink',
+  silver: 'shadow-[inset_5px_0_0_var(--color-silver)] text-silver-ink',
 };
 
-type Props = { caption: string; standings: Standing[]; showCups: boolean };
+type Props = { title: string; categoryName: string; standings: Standing[]; showCups: boolean };
 
-export function StandingsTable({ caption, standings, showCups }: Props) {
+export function StandingsTable({ title, categoryName, standings, showCups }: Props) {
   // The line that separates the two cups goes above the first silver row.
   const firstSilver = showCups ? standings.findIndex((_, index) => getCup(index + 1) === 'silver') : -1;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
+    <section className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
+      <div className="flex items-center gap-2 px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-2xl leading-7 font-extrabold uppercase">{title}</h2>
+          <p className="text-sm text-soft">Tabla de posiciones</p>
+        </div>
+        <span className="rounded-lg bg-tint px-2.5 py-1 font-display text-sm font-bold tracking-wide text-accent uppercase">
+          {categoryName}
+        </span>
+      </div>
       <table className="w-full table-fixed border-collapse text-center text-sm font-medium text-soft">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="bg-header font-display text-sm font-bold tracking-wide text-white">
+        <caption className="sr-only">Posiciones, {title}, {categoryName}</caption>
+        <thead className="border-t border-line font-display text-sm font-bold tracking-wide uppercase">
           <tr>
             <th scope="col" className="w-[38px] py-2.5 pl-[5px]">#</th>
             <th scope="col" className="pl-2.5 text-left">Equipo</th>
@@ -40,11 +51,13 @@ export function StandingsTable({ caption, standings, showCups }: Props) {
           {standings.map((row, index) => (
             <tr
               key={row.team.id}
-              className={index === firstSilver ? 'border-t-2 border-t-silver' : 'border-t border-t-line'}
+              className={`${showCups ? ROW_STYLES[getCup(index + 1)] : ''} ${
+                index === firstSilver ? 'border-t-2 border-t-silver' : 'border-t border-t-line'
+              }`}
             >
               <td
                 className={`py-3 pl-[5px] font-display text-lg font-bold ${
-                  showCups ? CUP_STYLES[getCup(index + 1)] : ''
+                  showCups ? POSITION_STYLES[getCup(index + 1)] : ''
                 }`}
               >
                 {index + 1}
@@ -57,11 +70,11 @@ export function StandingsTable({ caption, standings, showCups }: Props) {
               <td>{row.drawn}</td>
               <td>{row.lost}</td>
               <td>{row.goalDifference}</td>
-              <td className="pr-3 font-display text-xl font-extrabold text-accent">{row.points}</td>
+              <td className="pr-3 font-display text-xl font-extrabold text-ink">{row.points}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </section>
   );
 }
