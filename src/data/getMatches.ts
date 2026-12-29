@@ -1,4 +1,5 @@
 import { parseDate, parseTime, type FixtureMatch } from '../core/fixture';
+import { parseStartedAt } from '../core/matchClock';
 import { readSheet } from './readSheet';
 
 const toGoals = (value = '') => (value === '' ? null : Number(value));
@@ -14,6 +15,7 @@ export async function getMatches(): Promise<FixtureMatch[]> {
     time: parseTime(row.time),
     field: row.field ?? '',
     status: row.status,
+    started_at: parseStartedAt(row.started_at),
     home_id: row.home_id,
     away_id: row.away_id,
     home_goals: toGoals(row.home_goals),

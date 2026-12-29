@@ -44,6 +44,8 @@ const SCREENS = [
   { id: 'news', name: 'Noticias', icon: newsIcon },
 ] as const;
 
+const REFRESH_MS = 60_000;
+
 type Screen = (typeof SCREENS)[number]['id'];
 
 async function loadData(): Promise<Data> {
@@ -83,7 +85,11 @@ export default function App() {
     refresh();
     // The installed app has no reload button, so it refreshes when reopened.
     document.addEventListener('visibilitychange', refresh);
-    return () => document.removeEventListener('visibilitychange', refresh);
+    const timer = setInterval(refresh, REFRESH_MS); // live matches change while the app is open
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      clearInterval(timer);
+    };
   }, []);
 
   const categoryId = chosenCategory ?? data?.categories[0]?.id;

@@ -1,6 +1,7 @@
 import { getWinner, type CupSlot, type Side } from '../core/cups';
 import type { Team } from '../core/standings';
 import { longDate } from './formatDate';
+import { LiveClock } from './LiveClock';
 import { formatField, hasScore, STATUS_NAMES } from './matchLabels';
 
 type Props = { slot: CupSlot; teams: Map<string, Team> };
@@ -46,7 +47,11 @@ export function CupMatch({ slot, teams }: Props) {
     <article aria-label={slot.title} className="overflow-hidden rounded-xl border border-line bg-card">
       <div className="flex items-center gap-2 bg-brand px-3 py-[7px] text-xs font-bold tracking-wider">
         <h3 className="flex-1 uppercase">{slot.title}</h3>
-        {match && STATUS_NAMES[match.status] && <span className="font-medium">{STATUS_NAMES[match.status]}</span>}
+        {match?.status === 'live' ? (
+          <LiveClock startedAt={match.started_at} />
+        ) : (
+          match && STATUS_NAMES[match.status] && <span className="font-medium">{STATUS_NAMES[match.status]}</span>
+        )}
       </div>
       <div className="flex flex-col gap-1.5 px-3 py-2.5">
         <ul className="flex flex-col gap-1">
