@@ -7,6 +7,7 @@ export type FixtureMatch = Match & {
   field: string;
   home_penalties: number | null;
   away_penalties: number | null;
+  started_at?: number | null; // milliseconds, set when the match goes live
 };
 
 export type FixtureSection = { title: string; matches: FixtureMatch[] };
