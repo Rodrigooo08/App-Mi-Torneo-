@@ -4,7 +4,7 @@ import { ThemeToggle } from './ThemeToggle';
 export function AppHeader({ screenName }: { screenName: string }) {
   return (
     <header className="sticky top-0 z-20 bg-header text-white shadow-md">
-      <div className="mx-auto flex max-w-xl items-center gap-2 px-3 py-2 min-[400px]:px-4">
+      <div className="relative mx-auto flex max-w-xl items-center gap-2 px-3 py-2 min-[400px]:px-4">
         <img
           src={crest}
           alt="Escudo del Club Atlético Villa Jardín de Reyes"

@@ -21,7 +21,6 @@ import { FixtureView } from './features/FixtureView';
 import { InstallCard } from './features/InstallCard';
 import { Message } from './features/Message';
 import { NewsView } from './features/NewsView';
-import { SamsungNotice } from './features/SamsungNotice';
 import { ScorersView } from './features/ScorersView';
 import { Segments } from './features/Segments';
 import { StandingsView } from './features/StandingsView';
@@ -167,7 +166,6 @@ export default function App() {
       <AppHeader screenName={screenName} />
 
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-4">
-        <SamsungNotice />
         {screen !== 'news' && data && data.categories.length > 0 && (
           <div
             role="group"
