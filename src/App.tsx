@@ -3,6 +3,7 @@ import crest from './assets/crest.png';
 import cupsIcon from './assets/icon-cups.svg';
 import fairPlayIcon from './assets/icon-fair-play-menu.svg';
 import fixtureIcon from './assets/icon-fixture.svg';
+import newsIcon from './assets/icon-news.svg';
 import scorersIcon from './assets/icon-scorers.svg';
 import standingsIcon from './assets/icon-standings.svg';
 import type { Card } from './core/fairPlay';
@@ -19,6 +20,7 @@ import { getTeams } from './data/getTeams';
 import { CupsView } from './features/CupsView';
 import { FairPlayView } from './features/FairPlayView';
 import { FixtureView } from './features/FixtureView';
+import { NewsView } from './features/NewsView';
 import { ScorersView } from './features/ScorersView';
 import { StandingsView } from './features/StandingsView';
 import { Tab } from './features/Tab';
@@ -38,6 +40,7 @@ const SCREENS = [
   { id: 'cups', name: 'Copas', icon: cupsIcon },
   { id: 'scorers', name: 'Goleadores', icon: scorersIcon },
   { id: 'fair-play', name: 'Juego limpio', icon: fairPlayIcon },
+  { id: 'news', name: 'Noticias', icon: newsIcon },
 ] as const;
 
 type Screen = (typeof SCREENS)[number]['id'];
@@ -73,6 +76,8 @@ export default function App() {
   const teamsById = new Map(teams.map((team) => [team.id, team]));
 
   const renderContent = () => {
+    // The news come from the club's site, so they do not depend on the sheet.
+    if (screen === 'news') return <NewsView />;
     if (failed) return <p role="alert">No se pudieron cargar los datos. Revisá tu conexión y volvé a abrir la página.</p>;
     if (!data) return <p role="status">Cargando…</p>;
     if (screen === 'fixture') {
@@ -118,7 +123,7 @@ export default function App() {
       </header>
 
       <main className="flex flex-1 flex-col gap-3 px-4 py-3.5">
-        {data && data.categories.length > 0 && (
+        {screen !== 'news' && data && data.categories.length > 0 && (
           <div role="group" aria-label="Categoría" className="flex shrink-0 gap-1.5 overflow-x-auto">
             {data.categories.map((category) => (
               <Tab
@@ -144,7 +149,7 @@ export default function App() {
             type="button"
             aria-current={item.id === screen ? 'page' : undefined}
             onClick={() => setScreen(item.id)}
-            className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-[3px] rounded-[9px] text-xs ${
+            className={`flex min-h-12 flex-auto flex-col items-center justify-center gap-[3px] rounded-[9px] text-[11px] whitespace-nowrap min-[360px]:min-w-11 min-[360px]:text-xs ${
               item.id === screen ? 'bg-brand font-bold text-white' : 'font-medium text-soft'
             }`}
           >
