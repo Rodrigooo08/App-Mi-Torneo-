@@ -10,7 +10,10 @@ const canPrompt = 'onbeforeinstallprompt' in window;
 // Chrome allows installing after one tap and about 30 seconds on the page.
 const MAX_WAIT_MS = 45_000;
 
-type Step = 'start' | 'waiting' | 'installing' | 'installed' | 'manual';
+// Time to read the manual steps before the button can be tapped.
+const COUNTDOWN_SECONDS = 5;
+
+type Step = 'start' | 'steps' | 'confirming' | 'installing' | 'installed';
 
 const cameFromQr = new URLSearchParams(window.location.search).has('instalar');
 
@@ -42,7 +45,10 @@ export function InstallCard() {
   const dialog = useRef<HTMLDialogElement>(null);
   const installEvent = useSyncExternalStore(subscribeInstallEvent, getInstallEvent);
   const [open, setOpen] = useState(() => !isInstalledApp() && (cameFromQr || !wasDismissed()));
-  const [step, setStep] = useState<Step>(device === 'android' && canPrompt ? 'start' : 'manual');
+  const [step, setStep] = useState<Step>('start');
+  const [count, setCount] = useState(COUNTDOWN_SECONDS);
+  const [requested, setRequested] = useState(false); // tapped before the browser was ready
+  const [gaveUp, setGaveUp] = useState(false);
   const installed = step === 'installed';
 
   // A computer only gets the card when its browser can really install the app.
@@ -64,25 +70,21 @@ export function InstallCard() {
   }, []);
 
   // The event may never come, for example when the app is already installed.
-  const preparing = step === 'waiting' && installEvent === null;
+  const preparing = step === 'steps' && requested && !installEvent && !gaveUp;
   useEffect(() => {
     if (!preparing) return;
-    const timer = setTimeout(() => setStep('manual'), MAX_WAIT_MS);
+    const timer = setTimeout(() => setGaveUp(true), MAX_WAIT_MS);
     return () => clearTimeout(timer);
   }, [preparing]);
-
-  if (!visible) return null;
 
   const close = () => {
     rememberDismissed();
     setOpen(false);
   };
 
-  const install = async () => {
-    if (!installEvent) {
-      setStep('waiting');
-      return;
-    }
+  const openInstallWindow = async () => {
+    if (!installEvent) return;
+    setStep('confirming');
     try {
       await installEvent.prompt();
       const { outcome } = await installEvent.userChoice;
@@ -90,9 +92,26 @@ export function InstallCard() {
       // "appinstalled" can arrive before the answer does.
       else setStep((current) => (current === 'installed' ? current : 'installing'));
     } catch {
-      setStep('manual');
+      setGaveUp(true);
+      setStep('steps');
     }
     clearInstallEvent();
+  };
+
+  useEffect(() => {
+    if (step !== 'steps' || count === 0) return;
+    const timer = setTimeout(() => setCount(count - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [step, count]);
+
+  if (!visible) return null;
+
+  const install = () => (installEvent ? openInstallWindow() : setRequested(true));
+
+  const installLabel = () => {
+    if (count > 0) return `Instalar (${count})`;
+    if (preparing) return 'Preparando…';
+    return requested ? 'Instalar ahora' : 'Instalar';
   };
 
   const renderBody = () => {
@@ -110,26 +129,12 @@ export function InstallCard() {
         </p>
       );
     }
-    if (installEvent || step !== 'manual') {
-      return (
-        <>
-          {step === 'waiting' && (
-            <p role="status" className="text-sm text-soft">
-              {preparing
-                ? 'Tu navegador está habilitando la instalación. Tarda unos 30 segundos: no cierres este cartel.'
-                : '¡Ya está! Tocá el botón para instalar.'}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={install}
-            disabled={preparing}
-            className="min-h-12 rounded-lg bg-accent px-4 text-base font-bold text-on-accent disabled:bg-chip disabled:text-soft"
-          >
-            {preparing ? 'Preparando…' : step === 'waiting' ? 'Instalar ahora' : 'Instalar'}
-          </button>
-        </>
-      );
+    if (step === 'confirming') {
+      return <p role="status" className="text-sm text-soft">Confirmá la instalación en la ventana de tu celular.</p>;
+    }
+    if (step === 'start') {
+      // On a computer the button is enough: the steps are for phones.
+      return <PrimaryButton onClick={device === 'other' ? install : () => setStep('steps')}>Instalar</PrimaryButton>;
     }
     if (device === 'ios') {
       return (
@@ -141,12 +146,30 @@ export function InstallCard() {
       );
     }
     return (
-      <Steps>
-        <li>Si ya la instalaste, buscá el escudo del club entre tus aplicaciones</li>
-        <li>Si no, tocá el menú <b>⋮</b> del navegador</li>
-        <li>Elegí <b>Agregar a la pantalla principal</b> o <b>Instalar app</b></li>
-        <li>Confirmá con <b>Instalar</b></li>
-      </Steps>
+      <>
+        <Steps>
+          <li>Tocá el menú <b>⋮</b> del navegador</li>
+          <li>Elegí <b>Agregar a la pantalla principal</b> o <b>Instalar app</b></li>
+          <li>Confirmá con <b>Instalar</b></li>
+        </Steps>
+        {canPrompt && !gaveUp && (
+          <>
+            <p role="status" className="text-sm text-soft">
+              {preparing
+                ? 'Tu navegador está habilitando la instalación. Puede tardar unos 30 segundos.'
+                : requested
+                  ? '¡Ya está! Tocá el botón para instalar.'
+                  : 'O instalala directo con este botón:'}
+            </p>
+            <PrimaryButton onClick={install} disabled={count > 0 || preparing}>{installLabel()}</PrimaryButton>
+          </>
+        )}
+        {gaveUp && (
+          <p role="status" className="text-sm text-soft">
+            Si ya la instalaste, buscá el escudo del club entre tus aplicaciones.
+          </p>
+        )}
+      </>
     );
   };
 
@@ -176,6 +199,21 @@ export function InstallCard() {
         </button>
       </div>
     </dialog>
+  );
+}
+
+type PrimaryButtonProps = { onClick: () => void; disabled?: boolean; children: ReactNode };
+
+function PrimaryButton({ onClick, disabled, children }: PrimaryButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="min-h-12 rounded-lg bg-accent px-4 text-base font-bold text-on-accent tabular-nums disabled:bg-chip disabled:text-soft"
+    >
+      {children}
+    </button>
   );
 }
 
