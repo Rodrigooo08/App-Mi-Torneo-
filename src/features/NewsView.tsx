@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getNews } from '../data/getNews';
 import type { NewsItem } from '../data/parseNews';
+import { Message } from './Message';
+import { ViewTitle } from './ViewTitle';
 
 const REFRESH_MS = 5 * 60 * 1000; // GitHub serves a new version after about 5 minutes
 
@@ -33,15 +35,15 @@ export function NewsView() {
   // If a refresh fails, the news already on screen stay.
   if (!news) {
     return failed ? (
-      <p role="alert">No se pudieron cargar las noticias. Probá de nuevo en unos minutos.</p>
+      <Message role="alert">No se pudieron cargar las noticias. Probá de nuevo en unos minutos.</Message>
     ) : (
-      <p role="status">Cargando…</p>
+      <Message role="status">Cargando…</Message>
     );
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-[19px] leading-[25px] font-bold">Noticias del club</h2>
+      <ViewTitle title="Noticias del club" />
       {news.map((item) => (
         <NewsCard key={`${item.title}-${item.detail}`} item={item} />
       ))}
@@ -52,8 +54,8 @@ export function NewsView() {
 function NewsCard({ item }: { item: NewsItem }) {
   const label = [item.topic, item.detail].filter(Boolean).join(' · ');
   return (
-    <article className="overflow-hidden rounded-[14px] border border-line bg-card">
-      {label && <p className="bg-brand px-3.5 py-2.5 text-xs font-bold tracking-wider text-accent uppercase">{label}</p>}
+    <article className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
+      {label && <p className="bg-header px-4 py-2 font-display text-base leading-5 font-bold tracking-wide text-white uppercase">{label}</p>}
       {item.images.length > 0 && (
         <div className={item.images.length > 1 ? 'grid grid-cols-2 gap-0.5' : ''}>
           {item.images.map((image) => (
@@ -67,10 +69,10 @@ function NewsCard({ item }: { item: NewsItem }) {
           ))}
         </div>
       )}
-      <div className="flex flex-col gap-1.5 px-3.5 py-3">
-        <h3 className="text-base leading-5 font-bold">{item.title}</h3>
+      <div className="flex flex-col gap-1.5 px-4 py-3.5">
+        <h3 className="font-display text-xl leading-6 font-bold">{item.title}</h3>
         {item.paragraphs.map((paragraph) => (
-          <p key={paragraph} className="text-sm text-soft">{paragraph}</p>
+          <p key={paragraph} className="text-[15px] leading-[22px] text-soft">{paragraph}</p>
         ))}
       </div>
     </article>

@@ -8,8 +8,8 @@ export function Tab({ selected, grow = false, onClick, children }: Props) {
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-11 min-w-11 rounded-lg px-2.5 text-[13px] whitespace-nowrap ${grow ? 'flex-1' : 'shrink-0'} ${
-        selected ? 'bg-accent font-bold text-on-accent' : 'bg-chip font-medium text-soft'
+      className={`min-h-11 min-w-11 shrink-0 rounded-full border text-sm whitespace-nowrap ${grow ? 'flex-1 px-3' : 'px-4'} ${
+        selected ? 'border-brand bg-brand font-semibold text-white' : 'border-line bg-card font-medium text-soft'
       }`}
     >
       {children}

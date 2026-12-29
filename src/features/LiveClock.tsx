@@ -18,8 +18,8 @@ export function LiveClock({ startedAt }: { startedAt: number | null | undefined 
 
   const clock = startedAt ? getMatchClock(startedAt, now) : null;
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2 py-0.5 text-xs font-bold whitespace-nowrap text-on-accent">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-on-accent motion-safe:animate-pulse" />
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-white">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-white motion-safe:animate-pulse" />
       {['En juego', clock && STAGE_NAMES[clock.stage]].filter(Boolean).join(' · ')}
       {clock?.time && <span className="tabular-nums">{clock.time}</span>}
     </span>

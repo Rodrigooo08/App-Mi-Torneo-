@@ -1,27 +1,34 @@
-import ballIcon from '../assets/icon-ball.svg';
-import calendarIcon from '../assets/icon-fixture.svg';
+import { BarChart3, CalendarDays } from 'lucide-react';
 import type { Scorer } from '../core/scorers';
+import { EmptyState } from './EmptyState';
 import { longDate } from './formatDate';
+import { ViewTitle } from './ViewTitle';
 
-type Props = { categoryName: string; scorers: Scorer[]; firstDate: string | null };
+type Props = { categoryName: string; scorers: Scorer[]; firstDate: string | null; onShowFixture: () => void };
 
-export function ScorersView({ categoryName, scorers, firstDate }: Props) {
+export function ScorersView({ categoryName, scorers, firstDate, onShowFixture }: Props) {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-[19px] leading-[25px] font-bold">Tabla de goleadores</h2>
-        <span className="text-xs font-bold tracking-wider text-muted uppercase">{categoryName}</span>
-      </div>
+      <ViewTitle title="Tabla de goleadores" detail={categoryName} />
 
-      {scorers.length > 0 ? <ScorersTable categoryName={categoryName} scorers={scorers} /> : <NoGoals />}
+      {scorers.length > 0 ? (
+        <ScorersTable categoryName={categoryName} scorers={scorers} />
+      ) : (
+        <EmptyState
+          icon={BarChart3}
+          title="Sin goles registrados"
+          text="El ranking se actualizará cuando se carguen las planillas de los primeros partidos."
+          action={{ label: 'Ver fixture', onClick: onShowFixture }}
+        />
+      )}
 
       {scorers.length === 0 && firstDate && (
-        <div className="rounded-[14px] border border-line bg-card px-3.5 py-3">
+        <div className="rounded-2xl border border-line bg-card px-4 py-3.5 shadow-card">
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <img src={calendarIcon} alt="" className="size-[17px]" />
+            <CalendarDays aria-hidden="true" className="size-[18px] text-accent" />
             Primera fecha · {longDate(firstDate)}
           </p>
-          <p className="mt-[7px] text-[13px] text-soft">
+          <p className="mt-1.5 text-sm text-soft">
             Los partidos se juegan en dos tiempos de 20 minutos. Consultá los cruces y horarios en Fixture.
           </p>
         </div>
@@ -30,12 +37,12 @@ export function ScorersView({ categoryName, scorers, firstDate }: Props) {
   );
 }
 
-function ScorersTable({ categoryName, scorers }: Omit<Props, 'firstDate'>) {
+function ScorersTable({ categoryName, scorers }: Pick<Props, 'categoryName' | 'scorers'>) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-card">
+    <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
       <table className="w-full table-fixed border-collapse text-left text-sm font-medium text-soft">
         <caption className="sr-only">Goleadores, {categoryName}</caption>
-        <thead className="bg-brand text-xs font-bold text-white">
+        <thead className="bg-header font-display text-sm font-bold tracking-wide text-white">
           <tr>
             <th scope="col" className="w-[42px] py-2.5 pl-3">#</th>
             <th scope="col">Jugador</th>
@@ -45,29 +52,15 @@ function ScorersTable({ categoryName, scorers }: Omit<Props, 'firstDate'>) {
         </thead>
         <tbody>
           {scorers.map(({ player, team, goals, position }) => (
-            <tr key={player.id} className="odd:bg-chip">
-              <td className="py-[11px] pl-3">{position}</td>
-              <th scope="row" className="py-[11px] font-semibold break-words text-white">{player.display_name}</th>
+            <tr key={player.id} className="border-t border-line">
+              <td className="py-3 pl-3 font-display text-lg font-bold">{position}</td>
+              <th scope="row" className="py-3 font-semibold break-words text-ink">{player.display_name}</th>
               <td className="px-2 py-[11px] break-words">{team.name}</td>
-              <td className="pr-3 text-center text-base font-bold text-accent">{goals}</td>
+              <td className="pr-3 text-center font-display text-xl font-extrabold text-accent">{goals}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
-  );
-}
-
-function NoGoals() {
-  return (
-    <div className="flex flex-col items-center gap-[9px] rounded-[14px] border border-line bg-card px-[22px] py-7 text-center">
-      <span className="rounded-[13px] bg-brand p-[11px]">
-        <img src={ballIcon} alt="" className="size-6" />
-      </span>
-      <p className="text-[19px] leading-[25px] font-bold">Sin goles registrados</p>
-      <p className="text-sm text-soft">
-        El ranking se actualizará cuando se carguen las planillas de los primeros partidos.
-      </p>
     </div>
   );
 }

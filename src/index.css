@@ -1,21 +1,77 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/barlow-condensed/latin-800.css";
 
+/* Light theme. The dark one below replaces the same variables, so components never ask which is on. */
 @theme {
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --color-page: #0a1714;
-  --color-card: #132621;
-  --color-chip: #182f28;
-  --color-bar: #10271f;
-  --color-line: #29483c;
-  --color-brand: #0b543c;
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+
+  --color-header: #0b543c;
+  --color-brand: #0b543c; /* active items, always with white text */
+  --color-page: #f4f6f5;
+  --color-card: #ffffff;
+  --color-chip: #edf2ef;
+  --color-line: #e2e8f0;
+  --color-ink: #0f172a;
+  --color-soft: #475569;
+  --color-accent: #0b543c; /* green text and icons */
+  --color-tint: #e1f0e8;
+
+  --color-gold: #d4af37;
+  --color-gold-ink: #755700;
+  --color-gold-tint: #fbf4dc;
+  --color-silver: #64748b;
+  --color-silver-ink: #475569;
+  --color-silver-tint: #e9edf2;
+
+  --color-yellow-card: #facc15;
+  --color-red-card: #dc2626;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 2px 8px rgb(15 23 42 / 0.05);
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-header: #093d2c;
+  --color-brand: #107a57;
+  --color-page: #0b1210;
+  --color-card: #131e1a;
+  --color-chip: #1a2823;
+  --color-line: #24362f;
+  --color-ink: #f1f5f9;
+  --color-soft: #94a3b8;
   --color-accent: #82e8a2;
-  --color-on-accent: #08271b;
-  --color-soft: #b6cfc3;
-  --color-muted: #91b6a5;
+  --color-tint: #15392c;
+
+  --color-gold: #fbbf24;
+  --color-gold-ink: #fbbf24;
+  --color-gold-tint: #2e2710;
+  --color-silver: #94a3b8;
+  --color-silver-ink: #cbd5e1;
+  --color-silver-tint: #232d33;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 
 body {
   background: var(--color-page);
-  color: white;
+  color: var(--color-ink);
+}
+
+table,
+.font-display {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
 }
