@@ -7,3 +7,5 @@ export function getDevice(userAgent: string, maxTouchPoints: number): Device {
   if (/macintosh/i.test(userAgent) && maxTouchPoints > 1) return 'ios';
   return 'other';
 }
+
+export const isSamsungBrowser = (userAgent: string) => /samsungbrowser/i.test(userAgent);

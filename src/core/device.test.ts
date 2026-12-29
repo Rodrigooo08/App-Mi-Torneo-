@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getDevice } from './device';
+import { getDevice, isSamsungBrowser } from './device';
 
 describe('getDevice', () => {
   it('recognises Android phones', () => {
@@ -15,4 +15,12 @@ describe('getDevice', () => {
     expect(getDevice(userAgent, 5)).toBe('ios');
     expect(getDevice(userAgent, 0)).toBe('other');
   });
+});
+
+const SAMSUNG =
+  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36';
+
+it('tells Samsung Internet from Chrome on the same phone', () => {
+  expect(isSamsungBrowser(SAMSUNG)).toBe(true);
+  expect(isSamsungBrowser(SAMSUNG.replace('SamsungBrowser/29.0 ', ''))).toBe(false);
 });
