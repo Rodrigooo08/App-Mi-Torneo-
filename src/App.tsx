@@ -70,6 +70,7 @@ export default function App() {
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
   const [screen, setScreen] = useState<Screen>('fixture');
+  const [direction, setDirection] = useState<'forward' | 'back' | null>(null); // null until the first change
   const [newsSection, setNewsSection] = useState<(typeof NEWS_SECTIONS)[number]['id']>('news');
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
 
@@ -108,8 +109,14 @@ export default function App() {
 
   const teamsById = new Map(teams.map((team) => [team.id, team]));
 
-  const showFixture = () => setScreen('fixture');
-  const showNews = { label: 'Ver noticias', onClick: () => setScreen('news') };
+  const goTo = (next: Screen) => {
+    if (next === screen) return;
+    setDirection(SCREENS.findIndex((item) => item.id === next) > screenIndex ? 'forward' : 'back');
+    setScreen(next);
+  };
+
+  const showFixture = () => goTo('fixture');
+  const showNews = { label: 'Ver noticias', onClick: () => goTo('news') };
 
   const renderContent = () => {
     // The news come from the club's site, so they do not depend on the sheet.
@@ -162,7 +169,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
       <AppHeader screenName={screenName} />
 
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-4">
@@ -170,7 +177,7 @@ export default function App() {
           <div
             role="group"
             aria-label="Categoría"
-            className="no-scrollbar -mx-4 flex shrink-0 gap-2 overflow-x-auto px-4"
+            className="no-scrollbar -mx-4 -my-2 flex shrink-0 gap-2 overflow-x-auto px-4 py-2"
           >
             {data.categories.map((category) => (
               <Tab
@@ -183,8 +190,14 @@ export default function App() {
             ))}
           </div>
         )}
-        {renderContent()}
-        <AdSlot sponsor={SPONSORS[screenIndex % SPONSORS.length]} />
+        <div
+          key={screen}
+          data-direction={direction}
+          className={`flex flex-col gap-4 ${direction ? 'motion-slide' : ''}`}
+        >
+          {renderContent()}
+        </div>
+        <AdSlot key={`ad-${screen}`} sponsor={SPONSORS[screenIndex % SPONSORS.length]} />
       </main>
 
       <nav
@@ -197,7 +210,7 @@ export default function App() {
               key={id}
               type="button"
               aria-current={id === screen ? 'page' : undefined}
-              onClick={() => setScreen(id)}
+              onClick={() => goTo(id)}
               className={`flex min-h-13 flex-auto flex-col items-center justify-center gap-1 rounded-2xl text-[11px] whitespace-nowrap min-[360px]:min-w-11 min-[360px]:text-xs ${
                 id === screen ? 'bg-brand font-semibold text-white' : 'font-medium text-soft'
               }`}

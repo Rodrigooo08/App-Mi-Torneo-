@@ -1,0 +1,128 @@
+/* The motion layer: only how things move. Sizes, colors and texts live in index.css and the components. */
+:root {
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1); /* repeated in features/pop.ts */
+}
+
+/* Registered as colors, so the whole theme can fade on :root and every element follows in sync. */
+@property --color-header { syntax: "<color>"; inherits: true; initial-value: #0b543c; }
+@property --color-brand { syntax: "<color>"; inherits: true; initial-value: #0b543c; }
+@property --color-page { syntax: "<color>"; inherits: true; initial-value: #f4f6f5; }
+@property --color-card { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --color-chip { syntax: "<color>"; inherits: true; initial-value: #edf2ef; }
+@property --color-line { syntax: "<color>"; inherits: true; initial-value: #e2e8f0; }
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #0f172a; }
+@property --color-soft { syntax: "<color>"; inherits: true; initial-value: #475569; }
+@property --color-accent { syntax: "<color>"; inherits: true; initial-value: #0b543c; }
+@property --color-tint { syntax: "<color>"; inherits: true; initial-value: #e1f0e8; }
+@property --color-gold { syntax: "<color>"; inherits: true; initial-value: #d4af37; }
+@property --color-gold-ink { syntax: "<color>"; inherits: true; initial-value: #755700; }
+@property --color-gold-tint { syntax: "<color>"; inherits: true; initial-value: #fbf4dc; }
+@property --color-silver { syntax: "<color>"; inherits: true; initial-value: #64748b; }
+@property --color-silver-ink { syntax: "<color>"; inherits: true; initial-value: #475569; }
+@property --color-silver-tint { syntax: "<color>"; inherits: true; initial-value: #e9edf2; }
+
+:root {
+  transition-duration: 0.28s;
+  transition-timing-function: var(--ease-fluid);
+  transition-property:
+    --color-header, --color-brand, --color-page, --color-card, --color-chip, --color-line, --color-ink, --color-soft,
+    --color-accent, --color-tint, --color-gold, --color-gold-ink, --color-gold-tint, --color-silver,
+    --color-silver-ink, --color-silver-tint;
+}
+
+/* The sun looks the same upside down, so the dark theme can rest at 180deg. */
+.motion-theme-icon {
+  transition: rotate 0.28s var(--ease-fluid);
+}
+:root[data-theme="dark"] .motion-theme-icon {
+  rotate: 180deg;
+}
+
+/* Entrances use "transform" and fill only backwards. Presses and hovers use "scale" and
+   "translate", so an entrance never blocks them. */
+@keyframes motion-slide {
+  from { opacity: 0; transform: translateX(var(--slide-from)); }
+}
+@keyframes motion-zoom {
+  from { opacity: 0; transform: scale(0.96); }
+}
+@keyframes motion-row {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes motion-bounce {
+  0% { transform: scale(0.88); }
+  50% { transform: scale(1.14); }
+}
+@keyframes motion-float {
+  50% { transform: translateY(-5px); }
+}
+@keyframes motion-pulse {
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+
+.motion-slide {
+  animation: motion-slide 260ms var(--ease-fluid) backwards;
+}
+.motion-slide[data-direction="forward"] { --slide-from: 18px; }
+.motion-slide[data-direction="back"] { --slide-from: -18px; }
+
+.motion-card { animation: motion-zoom 320ms var(--ease-fluid) backwards; }
+.motion-row { animation: motion-row 320ms var(--ease-fluid) backwards; }
+
+/* 40ms per item. From the tenth on they enter together, so a long list never keeps anyone waiting. */
+.motion-card,
+.motion-row {
+  animation-delay: calc((var(--motion-offset, 0) + var(--motion-index, 0)) * 40ms);
+}
+:is(.motion-card, .motion-row):nth-of-type(2) { --motion-index: 1; }
+:is(.motion-card, .motion-row):nth-of-type(3) { --motion-index: 2; }
+:is(.motion-card, .motion-row):nth-of-type(4) { --motion-index: 3; }
+:is(.motion-card, .motion-row):nth-of-type(5) { --motion-index: 4; }
+:is(.motion-card, .motion-row):nth-of-type(6) { --motion-index: 5; }
+:is(.motion-card, .motion-row):nth-of-type(7) { --motion-index: 6; }
+:is(.motion-card, .motion-row):nth-of-type(8) { --motion-index: 7; }
+:is(.motion-card, .motion-row):nth-of-type(9) { --motion-index: 8; }
+:is(.motion-card, .motion-row):nth-of-type(n + 10) { --motion-index: 9; }
+
+nav [aria-current="page"] svg { animation: motion-bounce 420ms var(--ease-fluid); }
+.motion-float { animation: motion-float 3.6s ease-in-out infinite; }
+.motion-pulse { animation: motion-pulse 2s ease-in-out infinite; }
+
+.motion-card,
+.motion-pill,
+button {
+  transition:
+    scale 0.2s var(--ease-fluid),
+    translate 0.2s var(--ease-fluid),
+    box-shadow 0.2s var(--ease-fluid);
+}
+
+/* "pointer: fine" leaves out phones that claim to hover and would keep the card lifted after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.motion-card, .motion-pill):hover {
+    translate: 0 -2px;
+    scale: 1.01;
+  }
+  .motion-card:hover { box-shadow: 0 6px 16px rgb(0 0 0 / 0.1); }
+  .motion-pill:hover { box-shadow: 0 2px 5px rgb(0 0 0 / 0.1); }
+}
+
+.motion-card:active { scale: 0.98; }
+/* "Iniciar sesión" is aria-disabled: it does nothing yet, so it does not react either. */
+button:not(:disabled, [aria-disabled="true"]):active { scale: 0.94; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+  .motion-card,
+  .motion-pill,
+  button {
+    scale: none !important;
+    translate: none !important;
+  }
+}

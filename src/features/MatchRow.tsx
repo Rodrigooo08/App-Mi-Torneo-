@@ -13,7 +13,7 @@ export function MatchRow({ match, home = 'A definir', away = 'A definir', field 
 
   return (
     <li
-      className={`flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-card ${
+      className={`motion-card flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-card ${
         isLive ? 'border-brand' : 'border-line'
       }`}
     >

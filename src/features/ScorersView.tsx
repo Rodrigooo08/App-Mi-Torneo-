@@ -52,7 +52,7 @@ function ScorersTable({ categoryName, scorers }: Pick<Props, 'categoryName' | 's
         </thead>
         <tbody>
           {scorers.map(({ player, team, goals, position }) => (
-            <tr key={player.id} className="border-t border-line">
+            <tr key={player.id} className="motion-row border-t border-line">
               <td className="py-3 pl-3 font-display text-lg font-bold">{position}</td>
               <th scope="row" className="py-3 font-semibold break-words text-ink">{player.display_name}</th>
               <td className="px-2 py-[11px] break-words">{team.name}</td>

@@ -1,23 +1,18 @@
 import { CalendarDays } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { getDates, getPhaseName, getSections, pickDate, type FixtureMatch } from '../core/fixture';
 import type { Team } from '../core/standings';
 import { EmptyState } from './EmptyState';
-import { longDate, toDate } from './formatDate';
+import { longDate, toDate, today } from './formatDate';
 import { formatField } from './matchLabels';
 import { MatchRow } from './MatchRow';
+import { PulseDot } from './PulseDot';
 import { Tab } from './Tab';
 import { ViewTitle } from './ViewTitle';
 
 const shortDate = (date: string) => {
   const month = toDate(date).toLocaleDateString('es-AR', { month: 'short' }).slice(0, 3);
   return `${toDate(date).getDate()} ${month}`;
-};
-
-const today = () => {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
 
 type Props = { matches: FixtureMatch[]; teams: Map<string, Team>; emptyAction: { label: string; onClick: () => void } };
@@ -43,14 +38,18 @@ export function FixtureView({ matches, teams, emptyAction }: Props) {
   const phases = [...new Set(dayMatches.map((match) => getPhaseName(match.phase)))];
   const fields = [...new Set(dayMatches.map((match) => formatField(match.field)))];
   const onlyField = fields.length === 1 ? fields[0] : '';
+  const current = dates.find((date) => date !== null && date >= today()); // today's date or the next one
   const total = dates.filter((date) => date !== null).length;
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Fechas del torneo" className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+      <div role="group" aria-label="Fechas del torneo" className="no-scrollbar -mx-4 -my-2 flex gap-1.5 overflow-x-auto px-4 py-2">
         {dates.map((date) => (
           <Tab key={date ?? 'none'} grow selected={date === selected} onClick={() => setChosen(date)}>
             {date ? shortDate(date) : 'Sin fecha'}
+            {date !== null && date === current && (
+              <PulseDot className={`top-1.5 right-3 ${date === selected ? 'bg-white' : 'bg-accent'}`} />
+            )}
           </Tab>
         ))}
       </div>
@@ -62,8 +61,13 @@ export function FixtureView({ matches, teams, emptyAction }: Props) {
 
       <p className="text-sm text-soft">{[...phases, onlyField].filter(Boolean).join(' · ')}</p>
 
-      {sections.map((section) => (
-        <section key={section.title} className="flex flex-col gap-2">
+      {sections.map((section, index) => (
+        <section
+          key={section.title}
+          className="flex flex-col gap-2"
+          // Each section goes on with the stagger where the previous one left it.
+          style={{ '--motion-offset': sections.slice(0, index).flatMap((item) => item.matches).length } as CSSProperties}
+        >
           <h3 className="border-l-4 border-brand pl-2 font-display text-lg leading-5 font-bold tracking-wide uppercase">{section.title}</h3>
           <ul className="flex flex-col gap-2.5">
             {section.matches.map((match) => (

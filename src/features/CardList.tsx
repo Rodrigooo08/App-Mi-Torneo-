@@ -34,7 +34,7 @@ export function CardList({ type, rows, hasCards, onShowFixture }: Props) {
         </thead>
         <tbody>
           {rows.map(({ player, team, total }) => (
-            <tr key={player.id} className="border-t border-line">
+            <tr key={player.id} className="motion-row border-t border-line">
               <th scope="row" className="py-[11px] pl-3 font-semibold break-words text-ink">
                 {player.display_name}
               </th>

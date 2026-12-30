@@ -24,7 +24,9 @@ export function ThemeToggle() {
           }}
           className="flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
         >
-          <Icon aria-hidden="true" className="size-5" />
+          <span className="motion-theme-icon">
+            <Icon aria-hidden="true" className="size-5" />
+          </span>
         </button>
         {noticeOpen && (
           <span
