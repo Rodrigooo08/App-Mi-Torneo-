@@ -49,7 +49,7 @@ export function CupMatch({ slot, cup, teams }: Props) {
   };
 
   return (
-    <article aria-label={slot.title} className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
+    <article aria-label={slot.title} className="motion-card overflow-hidden rounded-2xl border border-line bg-card shadow-card">
       <div className={`flex items-center gap-2 border-l-[5px] px-3 py-2 ${TITLE_STYLES[cup]}`}>
         <h3 className="flex-1 font-display text-base leading-5 font-bold tracking-wide uppercase">{slot.title}</h3>
         {match?.status === 'live' ? (

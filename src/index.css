@@ -4,6 +4,7 @@
 @import "@fontsource/barlow/latin-600.css";
 @import "@fontsource/barlow-condensed/latin-700.css";
 @import "@fontsource/barlow-condensed/latin-800.css";
+@import "./motion.css";
 
 /* Light theme. The dark one below replaces the same variables, so components never ask which is on. */
 @theme {

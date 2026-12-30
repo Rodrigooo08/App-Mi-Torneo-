@@ -1,3 +1,5 @@
+import { pop } from './pop';
+
 type Props<Id extends string> = {
   label: string;
   options: readonly { id: Id; name: string }[];
@@ -13,7 +15,10 @@ export function Segments<Id extends string>({ label, options, selected, onSelect
           key={id}
           type="button"
           aria-pressed={id === selected}
-          onClick={() => onSelect(id)}
+          onClick={(event) => {
+            if (id !== selected) pop(event.currentTarget);
+            onSelect(id);
+          }}
           className={`min-h-11 flex-1 rounded-full px-2 text-sm ${
             id === selected ? 'bg-brand font-semibold text-white' : 'font-medium text-soft'
           }`}

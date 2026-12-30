@@ -54,7 +54,7 @@ export function NewsView() {
 function NewsCard({ item }: { item: NewsItem }) {
   const label = [item.topic, item.detail].filter(Boolean).join(' · ');
   return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
+    <article className="motion-card overflow-hidden rounded-2xl border border-line bg-card shadow-card">
       {label && <p className="bg-header px-4 py-2 font-display text-base leading-5 font-bold tracking-wide text-white uppercase">{label}</p>}
       {item.images.length > 0 && (
         <div className={item.images.length > 1 ? 'grid grid-cols-2 gap-0.5' : ''}>

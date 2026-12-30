@@ -51,7 +51,7 @@ export function StandingsTable({ title, categoryName, standings, showCups }: Pro
           {standings.map((row, index) => (
             <tr
               key={row.team.id}
-              className={`${showCups ? ROW_STYLES[getCup(index + 1)] : ''} ${
+              className={`motion-row ${showCups ? ROW_STYLES[getCup(index + 1)] : ''} ${
                 index === firstSilver ? 'border-t-2 border-t-silver' : 'border-t border-t-line'
               }`}
             >

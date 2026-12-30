@@ -32,7 +32,7 @@ export function FairPlayTable({ rows, hasCards }: Props) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.team.id} className="border-t border-line">
+            <tr key={row.team.id} className="motion-row border-t border-line">
               <th scope="row" className="py-3 pl-3 text-left font-semibold text-ink">
                 <TeamName team={row.team} />
               </th>

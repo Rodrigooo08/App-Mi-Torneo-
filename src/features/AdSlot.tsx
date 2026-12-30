@@ -1,7 +1,7 @@
 import { Megaphone } from 'lucide-react';
 import type { Sponsor } from '../data/sponsors';
 
-const BOX = 'mt-auto flex min-h-20 items-center gap-3 rounded-2xl border border-dashed border-soft/50 bg-chip px-4 py-3';
+const BOX = 'motion-card mt-auto flex min-h-20 items-center gap-3 rounded-2xl border border-dashed border-soft/50 bg-chip px-4 py-3';
 
 export function AdSlot({ sponsor }: { sponsor?: Sponsor }) {
   const content = (
