@@ -37,10 +37,10 @@ type Data = {
 };
 
 const SCREENS = [
-  { id: 'fixture', name: 'Fixture', icon: CalendarDays },
   { id: 'standings', name: 'Posiciones', icon: ListOrdered },
-  { id: 'cups', name: 'Copas', icon: Trophy },
   { id: 'scorers', name: 'Goleadores', icon: BarChart3 },
+  { id: 'fixture', name: 'Fixture', icon: CalendarDays },
+  { id: 'cups', name: 'Copas', icon: Trophy },
   { id: 'fair-play', name: 'Juego limpio', icon: ShieldCheck },
   { id: 'news', name: 'Noticias', icon: Newspaper },
 ] as const;
