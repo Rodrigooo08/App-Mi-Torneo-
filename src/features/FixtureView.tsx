@@ -7,7 +7,7 @@ import { longDate, toDate, today } from './formatDate';
 import { formatField } from './matchLabels';
 import { MatchRow } from './MatchRow';
 import { PulseDot } from './PulseDot';
-import { Tab } from './Tab';
+import { Tab, TabBar } from './Tab';
 import { ViewTitle } from './ViewTitle';
 
 const shortDate = (date: string) => {
@@ -42,40 +42,40 @@ export function FixtureView({ matches, teams, emptyAction }: Props) {
   const total = dates.filter((date) => date !== null).length;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Fechas del torneo" className="no-scrollbar -mx-4 -my-2 flex gap-1.5 overflow-x-auto px-4 py-2">
+    <div className="flex flex-col gap-2.5">
+      <TabBar label="Fechas del torneo">
         {dates.map((date) => (
-          <Tab key={date ?? 'none'} grow selected={date === selected} onClick={() => setChosen(date)}>
+          <Tab key={date ?? 'none'} selected={date === selected} onClick={() => setChosen(date)}>
             {date ? shortDate(date) : 'Sin fecha'}
             {date !== null && date === current && (
-              <PulseDot className={`top-1.5 right-3 ${date === selected ? 'bg-white' : 'bg-accent'}`} />
+              <PulseDot className={`top-1.5 right-1.5 ${date === selected ? 'bg-white' : 'bg-accent'}`} />
             )}
           </Tab>
         ))}
-      </div>
+      </TabBar>
 
       <ViewTitle
         title={selected ? longDate(selected) : 'Día a confirmar'}
         detail={selected ? `FECHA ${dates.indexOf(selected) + 1} / ${total}` : undefined}
       />
 
-      <p className="text-sm text-soft">{[...phases, onlyField].filter(Boolean).join(' · ')}</p>
+      <p className="px-1 text-xs text-soft">{[...phases, onlyField].filter(Boolean).join(' · ')}</p>
 
       {sections.map((section, index) => (
         <section
           key={section.title}
-          className="flex flex-col gap-2"
+          className="panel"
           // Each section goes on with the stagger where the previous one left it.
           style={{ '--motion-offset': sections.slice(0, index).flatMap((item) => item.matches).length } as CSSProperties}
         >
-          <h3 className="border-l-4 border-brand pl-2 font-display text-lg leading-5 font-bold tracking-wide uppercase">{section.title}</h3>
-          <ul className="flex flex-col gap-2.5">
+          <h3 className="panel-head">{section.title}</h3>
+          <ul className="divide-y divide-line">
             {section.matches.map((match) => (
               <MatchRow
                 key={match.id}
                 match={match}
-                home={teams.get(match.home_id)?.name}
-                away={teams.get(match.away_id)?.name}
+                home={teams.get(match.home_id)}
+                away={teams.get(match.away_id)}
                 field={formatField(match.field)}
               />
             ))}

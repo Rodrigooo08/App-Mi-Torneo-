@@ -25,10 +25,10 @@ export function CupMatch({ slot, cup, teams }: Props) {
     const team = match ? teams.get(match[`${side}_id`]) : undefined;
     const isWinner = winner === side;
     return (
-      <li className="flex min-h-9 items-center gap-2">
+      <li className="flex min-h-7 items-center gap-2">
         <span
           className={`min-w-0 flex-1 break-words ${
-            team ? (isWinner ? 'font-semibold' : 'font-medium text-soft') : 'text-sm text-soft'
+            team ? (isWinner ? 'text-sm font-semibold' : 'text-sm font-medium text-soft') : 'text-sm text-soft'
           }`}
         >
           {team ? <TeamName team={team} /> : slot[side]}
@@ -36,7 +36,7 @@ export function CupMatch({ slot, cup, teams }: Props) {
         {isWinner && <span className="rounded-full bg-tint px-2 py-0.5 text-xs font-semibold text-accent">Ganó</span>}
         {withScore && (
           <span className={`shrink-0 text-right font-display font-bold whitespace-nowrap ${isWinner ? 'text-accent' : 'text-soft'}`}>
-            <span className="text-2xl">{match[`${side}_goals`]}</span>
+            <span className="text-xl leading-6">{match[`${side}_goals`]}</span>
             {withPenalties && (
               <span className="ml-1 text-sm">
                 <span className="sr-only">penales </span>({match[`${side}_penalties`]})
@@ -49,8 +49,8 @@ export function CupMatch({ slot, cup, teams }: Props) {
   };
 
   return (
-    <article aria-label={slot.title} className="motion-card overflow-hidden rounded-2xl border border-line bg-card shadow-card">
-      <div className={`flex items-center gap-2 border-l-[5px] px-3 py-2 ${TITLE_STYLES[cup]}`}>
+    <article aria-label={slot.title} className="motion-card panel">
+      <div className={`flex items-center gap-2 border-l-4 px-3 py-1 ${TITLE_STYLES[cup]}`}>
         <h3 className="flex-1 font-display text-base leading-5 font-bold tracking-wide uppercase">{slot.title}</h3>
         {match?.status === 'live' ? (
           <LiveClock startedAt={match.started_at} />
@@ -58,8 +58,8 @@ export function CupMatch({ slot, cup, teams }: Props) {
           match && STATUS_NAMES[match.status] && <span className="text-xs font-semibold">{STATUS_NAMES[match.status]}</span>
         )}
       </div>
-      <div className="flex flex-col gap-1.5 px-3 py-2.5">
-        <ul className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 px-3 py-1.5">
+        <ul className="flex flex-col">
           {renderSide('home')}
           {renderSide('away')}
         </ul>

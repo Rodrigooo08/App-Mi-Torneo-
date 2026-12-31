@@ -179,13 +179,13 @@ export function InstallCard() {
       tabIndex={-1}
       aria-labelledby="install-title"
       onClose={close}
-      className="mx-auto mt-auto outline-none mb-0 w-full max-w-xl rounded-t-[20px] border border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-ink backdrop:bg-black/60"
+      className="mx-auto mt-auto outline-none mb-0 w-full max-w-xl rounded-t-lg border border-line bg-card p-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))] text-ink backdrop:bg-black/60"
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <img src="/icon-192.png" alt="" className="size-14 rounded-xl" />
+          <img src="/icon-192.png" alt="" className="size-12 rounded-lg" />
           <div>
-            <h2 id="install-title" className="font-display text-2xl leading-7 font-bold">Instalá la app de la Copa</h2>
+            <h2 id="install-title" className="font-display text-xl leading-6 font-bold">Instalá la app de la Copa</h2>
             <p className="text-sm text-soft">Gratis, sin tienda de aplicaciones y casi sin ocupar espacio.</p>
           </div>
         </div>
@@ -193,7 +193,7 @@ export function InstallCard() {
         <button
           type="button"
           onClick={() => dialog.current?.close()}
-          className="min-h-11 rounded-full bg-chip px-4 text-sm font-medium text-soft"
+          className="min-h-11 rounded-lg bg-chip px-4 text-sm font-medium text-soft"
         >
           {installed || step === 'installing' ? 'Cerrar' : 'Ahora no, ver la web'}
         </button>
@@ -210,7 +210,7 @@ function PrimaryButton({ onClick, disabled, children }: PrimaryButtonProps) {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="min-h-12 rounded-full bg-brand px-4 text-base font-semibold text-white tabular-nums disabled:bg-chip disabled:text-soft"
+      className="min-h-12 rounded-lg bg-brand px-4 text-base font-semibold text-white tabular-nums disabled:bg-chip disabled:text-soft"
     >
       {children}
     </button>
@@ -218,7 +218,7 @@ function PrimaryButton({ onClick, disabled, children }: PrimaryButtonProps) {
 }
 
 function Steps({ children }: { children: ReactNode }) {
-  return <ol className="flex list-decimal flex-col gap-2 pl-5 text-[15px] leading-6">{children}</ol>;
+  return <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm leading-6">{children}</ol>;
 }
 
 function ShareIcon() {

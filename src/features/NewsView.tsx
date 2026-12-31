@@ -1,6 +1,8 @@
+import { Newspaper } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { getNews } from '../data/getNews';
 import type { NewsItem } from '../data/parseNews';
+import { BAND_STYLES, getBandDate, getBandKind } from './dateBand';
 import { Message } from './Message';
 import { ViewTitle } from './ViewTitle';
 
@@ -42,7 +44,7 @@ export function NewsView() {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       <ViewTitle title="Noticias del club" />
       {news.map((item) => (
         <NewsCard key={`${item.title}-${item.detail}`} item={item} />
@@ -53,27 +55,42 @@ export function NewsView() {
 
 function NewsCard({ item }: { item: NewsItem }) {
   const label = [item.topic, item.detail].filter(Boolean).join(' · ');
+  const date = getBandDate(item.detail);
   return (
-    <article className="motion-card overflow-hidden rounded-2xl border border-line bg-card shadow-card">
-      {label && <p className="bg-header px-4 py-2 font-display text-base leading-5 font-bold tracking-wide text-white uppercase">{label}</p>}
-      {item.images.length > 0 && (
-        <div className={item.images.length > 1 ? 'grid grid-cols-2 gap-0.5' : ''}>
-          {item.images.map((image) => (
-            <img
-              key={image.src}
-              src={image.src}
-              alt={image.alt}
-              loading="lazy"
-              className={`w-full bg-chip object-cover ${item.images.length > 1 ? 'aspect-[3/2]' : 'aspect-[2/1]'}`}
-            />
-          ))}
-        </div>
-      )}
-      <div className="flex flex-col gap-1.5 px-4 py-3.5">
-        <h3 className="font-display text-xl leading-6 font-bold">{item.title}</h3>
+    <article className="motion-card panel flex">
+      {/* Decoration for screen readers: the label next to it has the whole date. */}
+      <div
+        aria-hidden="true"
+        className={`flex w-14 shrink-0 flex-col items-center pt-3 font-display uppercase ${BAND_STYLES[getBandKind(item)]}`}
+      >
+        {date ? (
+          <>
+            <span className="text-3xl leading-7 font-extrabold">{date.day}</span>
+            <span className="text-base leading-5 font-bold tracking-wide">{date.month}</span>
+          </>
+        ) : (
+          <Newspaper strokeWidth={1.5} className="size-7" />
+        )}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5">
+        {label && <p className="font-display text-xs font-bold tracking-wide text-accent uppercase">{label}</p>}
+        <h3 className="font-display text-lg leading-5 font-bold">{item.title}</h3>
         {item.paragraphs.map((paragraph) => (
-          <p key={paragraph} className="text-[15px] leading-[22px] text-soft">{paragraph}</p>
+          <p key={paragraph} className="text-sm text-soft">{paragraph}</p>
         ))}
+        {item.images.length > 0 && (
+          <div className={`mt-1 grid gap-1 ${item.images.length > 1 ? 'grid-cols-2' : ''}`}>
+            {item.images.map((image) => (
+              <img
+                key={image.src}
+                src={image.src}
+                alt={image.alt}
+                loading="lazy"
+                className="aspect-2/1 w-full rounded-md bg-chip object-cover"
+              />
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );
