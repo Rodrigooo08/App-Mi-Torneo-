@@ -15,7 +15,7 @@ const shortDate = (date: string) => {
   return `${toDate(date).getDate()} ${month}`;
 };
 
-const TONES: Record<string, Tone> = { 'Grupo B': 'silver', 'Copa de Oro': 'gold', 'Copa de Plata': 'silver' };
+const TONES: Record<string, Tone> = { 'Copa de Oro': 'gold', 'Copa de Plata': 'silver' };
 
 type Props = { matches: FixtureMatch[]; teams: Map<string, Team>; emptyAction: { label: string; onClick: () => void } };
 
