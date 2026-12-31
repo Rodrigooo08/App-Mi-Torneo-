@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
 import { today } from './formatDate';
 import { BAND_STYLES, type BandKind } from './dateBand';
 import { PulseDot } from './PulseDot';
+import { TitledPanel } from './TitledPanel';
 import { ViewTitle } from './ViewTitle';
 
 const NUMBERS = [
@@ -59,7 +59,7 @@ export function TournamentView() {
         ))}
       </ul>
 
-      <Block title="Categorías">
+      <TitledPanel title="Categorías">
         <ul className="divide-y divide-line">
           {CATEGORIES.map(({ name, detail, time }) => (
             <li key={name} className="flex items-center gap-3 px-3 py-1.5">
@@ -73,9 +73,9 @@ export function TournamentView() {
             </li>
           ))}
         </ul>
-      </Block>
+      </TitledPanel>
 
-      <Block title="Calendario">
+      <TitledPanel title="Calendario">
         <ul className="divide-y divide-line">
           {DATES.map(({ date, day, detail, kind }) => (
             <li key={day} className="flex items-center gap-3 px-3 py-1.5">
@@ -87,9 +87,9 @@ export function TournamentView() {
             </li>
           ))}
         </ul>
-      </Block>
+      </TitledPanel>
 
-      <Block title="Cómo se juega">
+      <TitledPanel title="Cómo se juega">
         <div className="flex flex-col gap-2 p-3">
           {STAGES.map(({ name, detail, style }) => (
             <div key={name} className={`rounded-lg border-l-4 px-3 py-1.5 ${style}`}>
@@ -101,18 +101,7 @@ export function TournamentView() {
             Los partidos son de fútbol 7, en dos tiempos de 20 minutos. En las copas, el empate se define por penales.
           </p>
         </div>
-      </Block>
+      </TitledPanel>
     </div>
-  );
-}
-
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="panel">
-      <h3 className="panel-head">
-        {title}
-      </h3>
-      {children}
-    </section>
   );
 }

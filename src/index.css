@@ -2,6 +2,7 @@
 @import "@fontsource/barlow/latin-400.css";
 @import "@fontsource/barlow/latin-500.css";
 @import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
 @import "@fontsource/barlow-condensed/latin-700.css";
 @import "@fontsource/barlow-condensed/latin-800.css";
 @import "./motion.css";
@@ -24,11 +25,11 @@
   --color-tint: #e1f0e8;
 
   --color-gold: #d4af37;
-  --color-on-gold: #2b2000;
+  --color-gold-fill: #ad8722; /* under white text, in both themes */
   --color-gold-ink: #755700;
   --color-gold-tint: #fbf4dc;
   --color-silver: #64748b;
-  --color-on-silver: #ffffff;
+  --color-silver-fill: #64748b;
   --color-silver-ink: #475569;
   --color-silver-tint: #e9edf2;
 
@@ -70,7 +71,6 @@
   --color-gold-ink: #fbbf24;
   --color-gold-tint: #2e2710;
   --color-silver: #94a3b8;
-  --color-on-silver: #0f172a;
   --color-silver-ink: #cbd5e1;
   --color-silver-tint: #232d33;
 
@@ -87,7 +87,7 @@ table,
   font-variant-numeric: tabular-nums;
 }
 
-/* The shared look: every box is a panel, and every green header uses the same gradient. */
+/* The shared look: every box is a panel, and every green header the same gradient. */
 @utility bg-header-gradient {
   background-image: linear-gradient(to bottom, var(--color-header), var(--color-header-end));
 }
@@ -96,8 +96,8 @@ table,
   @apply overflow-hidden rounded-lg border border-line bg-card shadow-card;
 }
 
-@utility panel-head {
-  @apply bg-header-gradient px-3 py-1.5 text-center font-display text-base leading-5 font-bold tracking-wide text-white uppercase;
+@utility title-pill {
+  @apply rounded-full px-3 font-display text-base leading-6 font-bold tracking-wide whitespace-nowrap text-white uppercase;
 }
 
 @utility table-head {

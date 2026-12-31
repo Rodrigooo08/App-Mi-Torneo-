@@ -8,12 +8,14 @@ import { formatField } from './matchLabels';
 import { MatchRow } from './MatchRow';
 import { PulseDot } from './PulseDot';
 import { Tab, TabBar } from './Tab';
-import { ViewTitle } from './ViewTitle';
+import { TitledPanel, type Tone } from './TitledPanel';
 
 const shortDate = (date: string) => {
   const month = toDate(date).toLocaleDateString('es-AR', { month: 'short' }).slice(0, 3);
   return `${toDate(date).getDate()} ${month}`;
 };
+
+const TONES: Record<string, Tone> = { 'Grupo B': 'silver', 'Copa de Oro': 'gold', 'Copa de Plata': 'silver' };
 
 type Props = { matches: FixtureMatch[]; teams: Map<string, Team>; emptyAction: { label: string; onClick: () => void } };
 
@@ -46,29 +48,29 @@ export function FixtureView({ matches, teams, emptyAction }: Props) {
       <TabBar label="Fechas del torneo">
         {dates.map((date) => (
           <Tab key={date ?? 'none'} selected={date === selected} onClick={() => setChosen(date)}>
-            {date ? shortDate(date) : 'Sin fecha'}
+            <span className="uppercase">{date ? shortDate(date) : 'Sin fecha'}</span>
             {date !== null && date === current && (
-              <PulseDot className={`top-1.5 right-1.5 ${date === selected ? 'bg-white' : 'bg-accent'}`} />
+              <PulseDot className={`top-0.5 right-1 ${date === selected ? 'bg-white' : 'bg-accent'}`} />
             )}
           </Tab>
         ))}
       </TabBar>
 
-      <ViewTitle
-        title={selected ? longDate(selected) : 'Día a confirmar'}
-        detail={selected ? `FECHA ${dates.indexOf(selected) + 1} / ${total}` : undefined}
-      />
-
-      <p className="px-1 text-xs text-soft">{[...phases, onlyField].filter(Boolean).join(' · ')}</p>
+      <div className="text-center">
+        <h2 className="font-display text-lg leading-6 font-bold uppercase">
+          {selected ? `${longDate(selected)} • Fecha ${dates.indexOf(selected) + 1} / ${total}` : 'Día a confirmar'}
+        </h2>
+        <p className="text-xs text-soft">{[...phases, onlyField].filter(Boolean).join(' · ')}</p>
+      </div>
 
       {sections.map((section, index) => (
-        <section
+        <TitledPanel
           key={section.title}
-          className="panel"
+          title={section.title}
+          tone={TONES[section.title]}
           // Each section goes on with the stagger where the previous one left it.
           style={{ '--motion-offset': sections.slice(0, index).flatMap((item) => item.matches).length } as CSSProperties}
         >
-          <h3 className="panel-head">{section.title}</h3>
           <ul className="divide-y divide-line">
             {section.matches.map((match) => (
               <MatchRow
@@ -80,7 +82,7 @@ export function FixtureView({ matches, teams, emptyAction }: Props) {
               />
             ))}
           </ul>
-        </section>
+        </TitledPanel>
       ))}
     </div>
   );

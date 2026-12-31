@@ -1,6 +1,6 @@
 import { getPhaseName } from '../core/fixture';
 import { getCup, type Cup, type Standing } from '../core/standings';
-import { TeamName } from './TeamName';
+import { TeamBadge } from './TeamBadge';
 
 const COLUMNS = [
   { label: 'PJ', name: 'Partidos jugados', width: 'w-7' },
@@ -8,85 +8,71 @@ const COLUMNS = [
   { label: 'E', name: 'Empatados', width: 'w-6' },
   { label: 'P', name: 'Perdidos', width: 'w-6' },
   { label: 'DG', name: 'Diferencia de gol', width: 'w-8' },
-  { label: 'Pts', name: 'Puntos', width: 'w-12 pr-2' },
+  { label: 'Pts', name: 'Puntos', width: 'w-11' },
 ];
 
-const ROW_STYLES: Record<Cup, string> = { gold: 'bg-gold-tint', silver: 'bg-silver-tint' };
-
-const POSITION_STYLES: Record<Cup, string> = {
-  gold: 'border-l-4 border-gold',
-  silver: 'border-l-4 border-silver',
+const CUP_STYLES: Record<Cup, string> = {
+  gold: 'bg-gold-fill text-white',
+  silver: 'bg-silver-fill text-white',
 };
 
-const BADGE_STYLES: Record<Cup, string> = {
-  gold: 'bg-gold text-on-gold',
-  silver: 'bg-silver text-on-silver',
-};
+const withSign = (value: number) => (value > 0 ? `+${value}` : value);
 
-type Props = { group: string | null; categoryName: string; standings: Standing[]; showCups: boolean };
+type Props = { title: string; categoryName: string; standings: Standing[]; showCups: boolean };
 
-export function StandingsTable({ group, categoryName, standings, showCups }: Props) {
-  // The line that separates the two cups goes above the first silver row.
-  const firstSilver = showCups ? standings.findIndex((_, index) => getCup(index + 1) === 'silver') : -1;
-
+export function StandingsTable({ title, categoryName, standings, showCups }: Props) {
   return (
-    <section className="panel">
-      <h3 className="panel-head">
-        {group ? (
-          <>
-            <span className="sr-only">Grupo </span>
-            {group}
-          </>
-        ) : (
-          'Sin grupo'
-        )}
-      </h3>
-      <table className="w-full table-fixed border-collapse text-center text-sm font-medium text-soft">
-        <caption className="sr-only">Posiciones, {group ? `Grupo ${group}` : 'Sin grupo'}, {categoryName}</caption>
-        <thead className="font-display text-xs font-bold tracking-wide uppercase">
+    <section>
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className="h-px flex-1 bg-line" />
+        <h3 className="title-pill bg-brand">{title}</h3>
+        <span aria-hidden="true" className="h-px flex-1 bg-line" />
+      </div>
+      <table className="w-full table-fixed border-collapse text-center font-display text-base font-semibold text-ink">
+        <caption className="sr-only">Posiciones, {title}, {categoryName}</caption>
+        <thead className="text-sm text-soft uppercase">
           <tr>
-            <th scope="col" className="w-9 py-1">#</th>
-            <th scope="col" className="pl-2 text-left">Equipo</th>
+            <th scope="col" className="w-8 py-1.5 font-semibold">#</th>
+            <th scope="col" className="pl-1.5 text-left font-semibold">Equipo</th>
             {COLUMNS.map((column) => (
-              <th key={column.label} scope="col" className={column.width}>
+              <th key={column.label} scope="col" className={`font-semibold ${column.width}`}>
                 <abbr title={column.name} className="no-underline">{column.label}</abbr>
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {standings.map((row, index) => (
-            <tr
-              key={row.team.id}
-              className={`motion-row ${showCups ? ROW_STYLES[getCup(index + 1)] : ''} ${
-                index === firstSilver ? 'border-t-2 border-t-silver' : 'border-t border-t-line'
-              }`}
-            >
-              <td
-                className={`py-1.5 font-display text-sm font-bold ${
-                  showCups ? POSITION_STYLES[getCup(index + 1)] : ''
-                }`}
-              >
-                <span
-                  className={`inline-block size-6 rounded-md leading-6 ${showCups ? BADGE_STYLES[getCup(index + 1)] : ''}`}
-                >
-                  {index + 1}
-                </span>
-                {showCups && <span className="sr-only">, {getPhaseName(getCup(index + 1))}</span>}
-              </td>
-              <th scope="row" className="py-1.5 pl-2 text-left font-semibold text-ink max-[350px]:font-display max-[350px]:text-base max-[350px]:leading-5">
-                <TeamName team={row.team} />
-              </th>
-              <td>{row.played}</td>
-              <td>{row.won}</td>
-              <td>{row.drawn}</td>
-              <td>{row.lost}</td>
-              <td>{row.goalDifference}</td>
-              <td className="pr-2">
-                <span className="points-pill">{row.points}</span>
-              </td>
-            </tr>
-          ))}
+          {standings.map((row, index) => {
+            const cupStyle = showCups ? CUP_STYLES[getCup(index + 1)] : 'bg-chip';
+            return (
+              <tr key={row.team.id} className="motion-row border-t border-line">
+                <td className="py-2">
+                  <span className={`inline-block size-5 rounded-full text-sm leading-5 font-bold ${cupStyle}`}>
+                    {index + 1}
+                  </span>
+                  {showCups && <span className="sr-only">, {getPhaseName(getCup(index + 1))}</span>}
+                </td>
+                <th scope="row" className="py-2 pl-1.5 text-left font-semibold">
+                  <span className="flex items-center gap-1.5">
+                    <span className="max-[350px]:hidden">
+                      <TeamBadge team={row.team} size="sm" />
+                    </span>
+                    <span className="min-w-0 leading-5 break-words">{row.team.name}</span>
+                  </span>
+                </th>
+                <td>{row.played}</td>
+                <td>{row.won}</td>
+                <td>{row.drawn}</td>
+                <td>{row.lost}</td>
+                <td>{withSign(row.goalDifference)}</td>
+                <td>
+                  <span className={`inline-block min-w-7 rounded-md px-1 text-lg leading-6 font-bold ${cupStyle}`}>
+                    {row.points}
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </section>

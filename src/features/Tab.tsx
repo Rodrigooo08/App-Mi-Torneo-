@@ -3,6 +3,7 @@ import { pop } from './pop';
 
 type Props = { selected: boolean; onClick: () => void; children: ReactNode };
 
+// The pill is small, but the button around it keeps the 44px a finger needs.
 export function Tab({ selected, onClick, children }: Props) {
   return (
     <button
@@ -12,11 +13,15 @@ export function Tab({ selected, onClick, children }: Props) {
         if (!selected) pop(event.currentTarget);
         onClick();
       }}
-      className={`motion-pill relative min-h-11 min-w-11 shrink-0 flex-auto rounded-md px-2.5 text-sm whitespace-nowrap ${
-        selected ? 'bg-brand font-semibold text-white' : 'font-medium text-soft'
-      }`}
+      className="flex min-h-11 min-w-11 shrink-0 items-center rounded-full font-display text-base font-semibold whitespace-nowrap"
     >
-      {children}
+      <span
+        className={`motion-pill relative w-full rounded-full border px-3 leading-7 ${
+          selected ? 'border-brand bg-brand text-white' : 'border-line bg-card text-ink'
+        }`}
+      >
+        {children}
+      </span>
     </button>
   );
 }
@@ -26,7 +31,7 @@ export function TabBar({ label, children }: { label: string; children: ReactNode
     <div
       role="group"
       aria-label={label}
-      className="no-scrollbar flex shrink-0 gap-0.5 overflow-x-auto rounded-lg border border-line bg-card p-0.5 shadow-card"
+      className="no-scrollbar -mx-3 -my-1.5 flex shrink-0 gap-1.5 overflow-x-auto px-3 *:first:ml-auto *:last:mr-auto"
     >
       {children}
     </div>

@@ -1,6 +1,5 @@
 import type { GroupStandings } from '../core/standings';
 import { StandingsTable } from './StandingsTable';
-import { ViewTitle } from './ViewTitle';
 
 type Props = { categoryName: string; groups: GroupStandings[] };
 
@@ -9,12 +8,12 @@ export function StandingsView({ categoryName, groups }: Props) {
 
   return (
     <div className="flex flex-col gap-2.5">
-      <ViewTitle title="Tabla de posiciones" detail={categoryName} />
+      <h2 className="sr-only">Tabla de posiciones, {categoryName}</h2>
 
       {groups.map(({ group, standings }) => (
         <StandingsTable
           key={group ?? ''}
-          group={group}
+          title={group ? `Grupo ${group}` : 'Sin grupo'}
           categoryName={categoryName}
           standings={standings}
           showCups={group !== null}

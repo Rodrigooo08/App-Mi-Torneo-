@@ -7,6 +7,7 @@ import { CupMatch } from './CupMatch';
 import { formatField } from './matchLabels';
 import { MatchRow } from './MatchRow';
 import { Segments } from './Segments';
+import { TitledPanel } from './TitledPanel';
 import { ViewTitle } from './ViewTitle';
 
 const CUPS = [
@@ -55,8 +56,7 @@ export function CupsView({ categoryName, matches, teams }: Props) {
       ))}
 
       {others.length > 0 && (
-        <section className="panel">
-          <h3 className="panel-head">Otros partidos</h3>
+        <TitledPanel title="Otros partidos">
           <ul className="divide-y divide-line">
             {others.map((match) => (
               <MatchRow
@@ -68,7 +68,7 @@ export function CupsView({ categoryName, matches, teams }: Props) {
               />
             ))}
           </ul>
-        </section>
+        </TitledPanel>
       )}
     </div>
   );
