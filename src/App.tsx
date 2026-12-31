@@ -69,7 +69,7 @@ async function loadData(): Promise<Data> {
 export default function App() {
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
-  const [screen, setScreen] = useState<Screen>('fixture');
+  const [screen, setScreen] = useState<Screen>('Posiciones');
   const [direction, setDirection] = useState<'forward' | 'back' | null>(null); // null until the first change
   const [newsSection, setNewsSection] = useState<(typeof NEWS_SECTIONS)[number]['id']>('news');
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
