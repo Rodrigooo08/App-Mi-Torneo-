@@ -9,7 +9,7 @@ type Props<Id extends string> = {
 
 export function Segments<Id extends string>({ label, options, selected, onSelect }: Props<Id>) {
   return (
-    <div role="group" aria-label={label} className="flex gap-1 rounded-full border border-line bg-card p-1 shadow-card">
+    <div role="group" aria-label={label} className="flex gap-0.5 rounded-lg border border-line bg-card p-0.5 shadow-card">
       {options.map(({ id, name }) => (
         <button
           key={id}
@@ -19,7 +19,7 @@ export function Segments<Id extends string>({ label, options, selected, onSelect
             if (id !== selected) pop(event.currentTarget);
             onSelect(id);
           }}
-          className={`min-h-11 flex-1 rounded-full px-2 text-sm ${
+          className={`min-h-11 flex-1 rounded-md px-2 text-sm ${
             id === selected ? 'bg-brand font-semibold text-white' : 'font-medium text-soft'
           }`}
         >

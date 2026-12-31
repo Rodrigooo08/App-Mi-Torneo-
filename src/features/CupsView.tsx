@@ -7,6 +7,7 @@ import { CupMatch } from './CupMatch';
 import { formatField } from './matchLabels';
 import { MatchRow } from './MatchRow';
 import { Segments } from './Segments';
+import { TitledPanel } from './TitledPanel';
 import { ViewTitle } from './ViewTitle';
 
 const CUPS = [
@@ -33,21 +34,21 @@ export function CupsView({ categoryName, matches, teams }: Props) {
   const champion = final.match && winner ? teams.get(final.match[`${winner}_id`]) : undefined;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       <Segments label="Copa" options={CUPS} selected={cup} onSelect={setCup} />
 
       <ViewTitle title={getPhaseName(cup)} detail={categoryName} />
 
       {champion ? (
-        <div className={`flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-card ${CUP_STYLES[cup]}`}>
-          <Trophy aria-hidden="true" className="size-9 shrink-0" />
+        <div className={`flex items-center gap-3 rounded-lg border px-3 py-2 shadow-card ${CUP_STYLES[cup]}`}>
+          <Trophy aria-hidden="true" className="size-7 shrink-0" />
           <div className="min-w-0 font-display">
-            <p className="text-sm font-bold tracking-wider">EQUIPO CAMPEÓN</p>
-            <p className="text-2xl leading-7 font-extrabold break-words text-ink">{champion.name}</p>
+            <p className="text-xs font-bold tracking-wider">EQUIPO CAMPEÓN</p>
+            <p className="text-xl leading-6 font-extrabold break-words text-ink">{champion.name}</p>
           </div>
         </div>
       ) : (
-        <p className="text-sm text-soft">{INTRO[cup]} Si hay empate, se define por penales.</p>
+        <p className="px-1 text-xs text-soft">{INTRO[cup]} Si hay empate, se define por penales.</p>
       )}
 
       {[...semifinals, final, placement].map((slot) => (
@@ -55,20 +56,19 @@ export function CupsView({ categoryName, matches, teams }: Props) {
       ))}
 
       {others.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h3 className="border-l-4 border-brand pl-2 font-display text-lg leading-5 font-bold tracking-wide uppercase">Otros partidos</h3>
-          <ul className="flex flex-col gap-2.5">
+        <TitledPanel title="Otros partidos">
+          <ul className="divide-y divide-line">
             {others.map((match) => (
               <MatchRow
                 key={match.id}
                 match={match}
-                home={teams.get(match.home_id)?.name}
-                away={teams.get(match.away_id)?.name}
+                home={teams.get(match.home_id)}
+                away={teams.get(match.away_id)}
                 field={formatField(match.field)}
               />
             ))}
           </ul>
-        </section>
+        </TitledPanel>
       )}
     </div>
   );

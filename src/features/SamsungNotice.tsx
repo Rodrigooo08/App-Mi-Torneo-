@@ -25,9 +25,9 @@ export function SamsungNotice({ onClose }: { onClose: () => void }) {
       ref={box}
       role="dialog"
       aria-labelledby="samsung-notice-title"
-      className="absolute top-full right-3 left-3 rounded-2xl border border-line bg-card px-4 pt-3 pb-1 text-ink shadow-xl min-[400px]:left-auto min-[400px]:w-90"
+      className="absolute top-full right-3 left-3 rounded-lg border border-line bg-card px-3 pt-2.5 pb-1 text-ink shadow-xl min-[400px]:left-auto min-[400px]:w-90"
     >
-      <p id="samsung-notice-title" className="font-display text-lg leading-6 font-bold">
+      <p id="samsung-notice-title" className="font-display text-base leading-5 font-bold">
         ¿Ves los colores muy oscuros?
       </p>
       <p className="mt-1 text-sm text-soft">

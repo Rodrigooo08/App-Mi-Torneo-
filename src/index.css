@@ -2,6 +2,7 @@
 @import "@fontsource/barlow/latin-400.css";
 @import "@fontsource/barlow/latin-500.css";
 @import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
 @import "@fontsource/barlow-condensed/latin-700.css";
 @import "@fontsource/barlow-condensed/latin-800.css";
 @import "./motion.css";
@@ -12,6 +13,7 @@
   --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
 
   --color-header: #0b543c;
+  --color-header-end: #052d20; /* headers fade from one to the other, in both themes */
   --color-brand: #0b543c; /* active items, always with white text */
   --color-page: #f4f6f5;
   --color-card: #ffffff;
@@ -23,16 +25,21 @@
   --color-tint: #e1f0e8;
 
   --color-gold: #d4af37;
+  --color-gold-fill: #ad8722; /* under white text, in both themes */
   --color-gold-ink: #755700;
   --color-gold-tint: #fbf4dc;
   --color-silver: #64748b;
+  --color-silver-fill: #64748b;
   --color-silver-ink: #475569;
   --color-silver-tint: #e9edf2;
 
   --color-yellow-card: #facc15;
   --color-red-card: #dc2626;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 2px 8px rgb(15 23 42 / 0.05);
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 0.875rem;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06);
 }
 
 /* "only" keeps Chrome from darkening these colors on its own. Samsung Internet does not document
@@ -50,7 +57,6 @@
 :root[data-theme="dark"] {
   color-scheme: only dark;
 
-  --color-header: #093d2c;
   --color-brand: #107a57;
   --color-page: #0b1210;
   --color-card: #131e1a;
@@ -79,6 +85,27 @@ body {
 table,
 .font-display {
   font-variant-numeric: tabular-nums;
+}
+
+/* The shared look: every box is a panel, and every green header the same gradient. */
+@utility bg-header-gradient {
+  background-image: linear-gradient(to bottom, var(--color-header), var(--color-header-end));
+}
+
+@utility panel {
+  @apply overflow-hidden rounded-lg border border-line bg-card shadow-card;
+}
+
+@utility title-pill {
+  @apply rounded-full px-3 font-display text-base leading-6 font-bold tracking-wide whitespace-nowrap text-white uppercase;
+}
+
+@utility table-head {
+  @apply bg-header-gradient font-display text-sm font-bold tracking-wide text-white;
+}
+
+@utility points-pill {
+  @apply inline-block min-w-8 rounded-full bg-brand px-2 text-center font-display text-base leading-6 font-extrabold text-white;
 }
 
 @utility no-scrollbar {

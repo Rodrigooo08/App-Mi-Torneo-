@@ -24,7 +24,7 @@ import { NewsView } from './features/NewsView';
 import { ScorersView } from './features/ScorersView';
 import { Segments } from './features/Segments';
 import { StandingsView } from './features/StandingsView';
-import { Tab } from './features/Tab';
+import { Tab, TabBar } from './features/Tab';
 import { TournamentView } from './features/TournamentView';
 
 type Data = {
@@ -172,13 +172,9 @@ export default function App() {
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <AppHeader screenName={screenName} />
 
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-4">
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-2.5 px-3 py-2.5">
         {screen !== 'news' && data && data.categories.length > 0 && (
-          <div
-            role="group"
-            aria-label="Categoría"
-            className="no-scrollbar -mx-4 -my-2 flex shrink-0 gap-2 overflow-x-auto px-4 py-2"
-          >
+          <TabBar label="Categoría">
             {data.categories.map((category) => (
               <Tab
                 key={category.id}
@@ -188,12 +184,12 @@ export default function App() {
                 {category.name}
               </Tab>
             ))}
-          </div>
+          </TabBar>
         )}
         <div
           key={screen}
           data-direction={direction}
-          className={`flex flex-col gap-4 ${direction ? 'motion-slide' : ''}`}
+          className={`flex flex-col gap-2.5 ${direction ? 'motion-slide' : ''}`}
         >
           {renderContent()}
         </div>
@@ -204,14 +200,14 @@ export default function App() {
         aria-label="Pantallas"
         className="sticky bottom-0 z-20 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgb(0_0_0/0.06)]"
       >
-        <div className="mx-auto flex max-w-xl p-1.5">
+        <div className="mx-auto flex max-w-xl p-1">
           {SCREENS.map(({ id, name, icon: Icon }) => (
             <button
               key={id}
               type="button"
               aria-current={id === screen ? 'page' : undefined}
               onClick={() => goTo(id)}
-              className={`flex min-h-13 flex-auto flex-col items-center justify-center gap-1 rounded-2xl text-[11px] whitespace-nowrap min-[360px]:min-w-11 min-[360px]:text-xs ${
+              className={`flex min-h-12 flex-auto flex-col items-center justify-center gap-0.5 rounded-lg text-2xs whitespace-nowrap min-[360px]:min-w-11 min-[360px]:text-xs ${
                 id === screen ? 'bg-brand font-semibold text-white' : 'font-medium text-soft'
               }`}
             >

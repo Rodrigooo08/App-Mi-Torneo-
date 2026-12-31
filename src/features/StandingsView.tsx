@@ -7,7 +7,9 @@ export function StandingsView({ categoryName, groups }: Props) {
   const hasGroups = groups.some(({ group }) => group !== null);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2.5">
+      <h2 className="sr-only">Tabla de posiciones, {categoryName}</h2>
+
       {groups.map(({ group, standings }) => (
         <StandingsTable
           key={group ?? ''}
@@ -18,14 +20,7 @@ export function StandingsView({ categoryName, groups }: Props) {
         />
       ))}
 
-      {hasGroups ? (
-        <ul className="flex flex-wrap gap-2 text-sm font-semibold">
-          <li className="rounded-lg border-l-[5px] border-gold bg-gold-tint px-2.5 py-1.5 text-gold-ink">1°–2° · Copa de Oro</li>
-          <li className="rounded-lg border-l-[5px] border-silver bg-silver-tint px-2.5 py-1.5 text-silver-ink">3°–4° · Copa de Plata</li>
-        </ul>
-      ) : (
-        <p className="text-sm text-soft">Los grupos se definen en el sorteo.</p>
-      )}
+      {!hasGroups && <p className="px-1 text-xs text-soft">Los grupos se definen en el sorteo.</p>}
     </div>
   );
 }

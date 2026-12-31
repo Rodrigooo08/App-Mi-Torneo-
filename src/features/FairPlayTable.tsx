@@ -6,7 +6,7 @@ const COLUMNS: { label: string; name: string; width: string; card?: CardType }[]
   { label: 'PJ', name: 'Partidos jugados', width: 'w-9' },
   { label: 'TA', name: 'Tarjetas amarillas', width: 'w-12', card: 'yellow' },
   { label: 'TR', name: 'Tarjetas rojas', width: 'w-12', card: 'red' },
-  { label: 'Pts', name: 'Puntos de juego limpio', width: 'w-[52px] pr-3' },
+  { label: 'Pts', name: 'Puntos de juego limpio', width: 'w-14 pr-2' },
 ];
 
 // Without card data the table shows dashes, because a zero would mean "no cards".
@@ -14,12 +14,12 @@ type Props = { rows: FairPlayRow[]; hasCards: boolean };
 
 export function FairPlayTable({ rows, hasCards }: Props) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-card">
+    <div className="panel">
       <table className="w-full table-fixed border-collapse text-center text-sm font-medium text-soft">
         <caption className="sr-only">Juego limpio por equipo</caption>
-        <thead className="bg-header font-display text-sm font-bold tracking-wide text-white">
+        <thead className="table-head">
           <tr>
-            <th scope="col" className="py-2.5 pl-3 text-left">Equipo</th>
+            <th scope="col" className="py-1.5 pl-3 text-left">Equipo</th>
             {COLUMNS.map((column) => (
               <th key={column.label} scope="col" className={column.width}>
                 <span className="inline-flex items-center gap-1">
@@ -33,13 +33,13 @@ export function FairPlayTable({ rows, hasCards }: Props) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.team.id} className="motion-row border-t border-line">
-              <th scope="row" className="py-3 pl-3 text-left font-semibold text-ink">
+              <th scope="row" className="py-1.5 pl-3 text-left font-semibold text-ink">
                 <TeamName team={row.team} />
               </th>
               <td>{row.played}</td>
               <td>{hasCards ? row.yellow : '—'}</td>
               <td>{hasCards ? row.red : '—'}</td>
-              <td className="pr-3 font-display text-xl font-extrabold text-accent">{hasCards ? row.points : '—'}</td>
+              <td className="pr-2"><span className="points-pill">{hasCards ? row.points : '—'}</span></td>
             </tr>
           ))}
         </tbody>

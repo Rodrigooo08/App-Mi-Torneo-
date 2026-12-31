@@ -35,7 +35,7 @@ export function FairPlayView({ categoryName, teams, matches, players, cards, onS
   const isTable = section === 'table';
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       <Segments label="Sección" options={SECTIONS} selected={section} onSelect={setSection} />
 
       <ViewTitle title={isTable ? 'Tabla de juego limpio' : 'Registro de tarjetas'} detail={categoryName} />
@@ -43,15 +43,15 @@ export function FairPlayView({ categoryName, teams, matches, players, cards, onS
       {isTable ? (
         <>
           <FairPlayTable rows={computeFairPlay(teams, matches, players, cards ?? [])} hasCards={hasCards} />
-          <p className="text-sm text-soft">
+          <p className="px-1 text-xs text-soft">
             Amarilla (TA): 1 punto. Roja (TR): 3 puntos. Va primero el equipo con menos puntos.
           </p>
-          <div className="flex flex-col gap-1.5 rounded-2xl border border-line bg-card px-4 py-3.5 shadow-card">
+          <div className="flex flex-col panel gap-0.5 px-3 py-2">
             <div className="flex items-center gap-2">
               <ShieldCheck aria-hidden="true" className="size-5 text-accent" />
-              <h3 className="font-display text-lg leading-6 font-bold">El respeto también se juega</h3>
+              <h3 className="font-display text-base leading-5 font-bold">El respeto también se juega</h3>
             </div>
-            <p className="text-sm text-soft">
+            <p className="text-xs text-soft">
               Cero tolerancia a la violencia y la discriminación, también de las familias.
             </p>
           </div>

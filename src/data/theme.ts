@@ -1,6 +1,6 @@
 export type Theme = 'light' | 'dark';
 
-const HEADER_COLORS: Record<Theme, string> = { light: '#0b543c', dark: '#093d2c' };
+const HEADER_COLORS: Record<Theme, string> = { light: '#0b543c', dark: '#0b543c' };
 
 // The script in index.html sets the first theme with this same key and colors.
 export const getTheme = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');

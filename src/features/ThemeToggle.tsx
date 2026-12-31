@@ -22,7 +22,7 @@ export function ThemeToggle() {
             setTheme(next);
             setNoticeOpen(shouldShowSamsungNotice());
           }}
-          className="flex size-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+          className="flex size-11 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20"
         >
           <span className="motion-theme-icon">
             <Icon aria-hidden="true" className="size-5" />

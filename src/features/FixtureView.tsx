@@ -7,13 +7,15 @@ import { longDate, toDate, today } from './formatDate';
 import { formatField } from './matchLabels';
 import { MatchRow } from './MatchRow';
 import { PulseDot } from './PulseDot';
-import { Tab } from './Tab';
-import { ViewTitle } from './ViewTitle';
+import { Tab, TabBar } from './Tab';
+import { TitledPanel, type Tone } from './TitledPanel';
 
 const shortDate = (date: string) => {
   const month = toDate(date).toLocaleDateString('es-AR', { month: 'short' }).slice(0, 3);
   return `${toDate(date).getDate()} ${month}`;
 };
+
+const TONES: Record<string, Tone> = { 'Grupo B': 'silver', 'Copa de Oro': 'gold', 'Copa de Plata': 'silver' };
 
 type Props = { matches: FixtureMatch[]; teams: Map<string, Team>; emptyAction: { label: string; onClick: () => void } };
 
@@ -42,45 +44,45 @@ export function FixtureView({ matches, teams, emptyAction }: Props) {
   const total = dates.filter((date) => date !== null).length;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Fechas del torneo" className="no-scrollbar -mx-4 -my-2 flex gap-1.5 overflow-x-auto px-4 py-2">
+    <div className="flex flex-col gap-2.5">
+      <TabBar label="Fechas del torneo">
         {dates.map((date) => (
-          <Tab key={date ?? 'none'} grow selected={date === selected} onClick={() => setChosen(date)}>
-            {date ? shortDate(date) : 'Sin fecha'}
+          <Tab key={date ?? 'none'} selected={date === selected} onClick={() => setChosen(date)}>
+            <span className="uppercase">{date ? shortDate(date) : 'Sin fecha'}</span>
             {date !== null && date === current && (
-              <PulseDot className={`top-1.5 right-3 ${date === selected ? 'bg-white' : 'bg-accent'}`} />
+              <PulseDot className={`top-0.5 right-1 ${date === selected ? 'bg-white' : 'bg-accent'}`} />
             )}
           </Tab>
         ))}
+      </TabBar>
+
+      <div className="text-center">
+        <h2 className="font-display text-lg leading-6 font-bold uppercase">
+          {selected ? `${longDate(selected)} • Fecha ${dates.indexOf(selected) + 1} / ${total}` : 'Día a confirmar'}
+        </h2>
+        <p className="text-xs text-soft">{[...phases, onlyField].filter(Boolean).join(' · ')}</p>
       </div>
 
-      <ViewTitle
-        title={selected ? longDate(selected) : 'Día a confirmar'}
-        detail={selected ? `FECHA ${dates.indexOf(selected) + 1} / ${total}` : undefined}
-      />
-
-      <p className="text-sm text-soft">{[...phases, onlyField].filter(Boolean).join(' · ')}</p>
-
       {sections.map((section, index) => (
-        <section
+        <TitledPanel
           key={section.title}
-          className="flex flex-col gap-2"
+          title={section.title}
+          tone={TONES[section.title]}
           // Each section goes on with the stagger where the previous one left it.
           style={{ '--motion-offset': sections.slice(0, index).flatMap((item) => item.matches).length } as CSSProperties}
         >
-          <h3 className="border-l-4 border-brand pl-2 font-display text-lg leading-5 font-bold tracking-wide uppercase">{section.title}</h3>
-          <ul className="flex flex-col gap-2.5">
+          <ul className="divide-y divide-line">
             {section.matches.map((match) => (
               <MatchRow
                 key={match.id}
                 match={match}
-                home={teams.get(match.home_id)?.name}
-                away={teams.get(match.away_id)?.name}
+                home={teams.get(match.home_id)}
+                away={teams.get(match.away_id)}
                 field={formatField(match.field)}
               />
             ))}
           </ul>
-        </section>
+        </TitledPanel>
       ))}
     </div>
   );
